@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiceCare AI | Rice Disease Detection</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f8f1;
+            color: #203526;
+        }
+
+        header {
+            background: #176b43;
+            color: white;
+            padding: 22px 8%;
+        }
+
+        header h1 { margin: 0; font-size: 28px; }
+        header p { margin-bottom: 0; }
+
+        main {
+            width: min(900px, 92%);
+            margin: 35px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            margin-bottom: 22px;
+            border-radius: 18px;
+            box-shadow: 0 5px 22px #173d1810;
+        }
+
+        h2 { margin-top: 0; color: #176b43; }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 14px;
+            border: 1px dashed #8caf96;
+            border-radius: 10px;
+            margin: 12px 0 18px;
+        }
+
+        button {
+            background: #176b43;
+            color: white;
+            border: 0;
+            padding: 13px 22px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover { background: #105535; }
+
+        .error {
+            background: #fff0ed;
+            color: #a32d20;
+            padding: 14px;
+            border-radius: 10px;
+        }
+
+        .result-title { font-size: 23px; font-weight: bold; }
+        .confidence { color: #176b43; font-weight: bold; }
+
+        .note {
+            font-size: 14px;
+            color: #5c6b60;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #657568;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌾 RiceCare AI</h1>
+        <p>ប្រព័ន្ធជំនួយសម្គាល់ជំងឺស្រូវដោយប្រើ AI</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>ពិនិត្យស្លឹកស្រូវ</h2>
+            <p>សូមជ្រើសរើសរូបភាពស្លឹកស្រូវដែលអ្នកចង់ពិនិត្យ។</p>
+
+            <form method="POST" enctype="multipart/form-data">
+                <label for="image">ជ្រើសរើសរូបភាព (JPG, PNG, WEBP)</label>
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept=".jpg,.jpeg,.png,.bmp,.webp"
+                    required
+                >
+                <button type="submit">🔍 វិភាគរូបភាព</button>
+            </form>
+        </section>
+
+        {% if error %}
+        <section class="card error">
+            {{ error }}
+        </section>
+        {% endif %}
+
+        {% if result %}
+        <section class="card">
+            <h2>លទ្ធផល AI</h2>
+
+            <p class="result-title">
+                {{ result.info.get('khmer', result.class_name) }}
+            </p>
+
+            <p>Class: {{ result.class_name }}</p>
+
+            <p class="confidence">
+                កម្រិតទំនុកចិត្តរបស់ Model៖
+                {{ "%.2f"|format(result.confidence) }}%
+            </p>
+
+            <h3>រោគសញ្ញាដែលអាចមាន</h3>
+            <p>
+                {{ result.info.get('symptoms',
+                'មិនមានព័ត៌មានសម្រាប់ Class នេះទេ។') }}
+            </p>
+
+            <h3>ការការពារបឋម</h3>
+            <p>
+                {{ result.info.get('prevention',
+                'សូមពិគ្រោះជាមួយអ្នកជំនាញកសិកម្ម។') }}
+            </p>
+
+            <p class="note">
+                លទ្ធផលនេះជាការព្យាករណ៍របស់ AI មិនមែនជាការធ្វើរោគវិនិច្ឆ័យដែលធានាត្រឹមត្រូវទេ។
+                សូមផ្ទៀងផ្ទាត់ជាមួយអ្នកជំនាញ ប្រសិនបើស្រូវមានរោគសញ្ញាជំងឺ។
+            </p>
+        </section>
+        {% endif %}
+
+        <section class="card note">
+            <strong>សូមចងចាំ៖</strong>
+            Model បច្ចុប្បន្នត្រូវបានបង្រៀនឱ្យចាត់ថ្នាក់តែស្លឹកស្រូវ ៦ ប្រភេទប៉ុណ្ណោះ។
+            កុំប្រើលទ្ធផលលើរូបភាពមនុស្ស សត្វ ឬរុក្ខជាតិផ្សេងៗ។
+            កម្រិតទំនុកចិត្តមិនមែនជាភាគរយធានាថាលទ្ធផលត្រឹមត្រូវនោះទេ។
+        </section>
+    </main>
+
+    <footer>RiceCare AI · Graduation Thesis Project</footer>
+</body>
+</html>
