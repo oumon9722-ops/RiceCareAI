@@ -1,159 +1,233 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="km">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RiceCare AI | Rice Disease Detection</title>
-    <style>
-        * { box-sizing: border-box; }
+{% block title %}
+{{ 'ពិនិត្យជំងឺស្រូវ | RiceCare AI' if session.get('lang') != 'en' else 'Rice Disease Diagnosis | RiceCare AI' }}
+{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3f8f1;
-            color: #203526;
-        }
+{% block content %}
+<!-- Hero Header -->
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-tag">
+            {{ 'បច្ចេកវិទ្យា AI សម្រាប់កសិកម្មកម្ពុជា' if session.get('lang') != 'en' else 'AI for Cambodian
+            Agriculture' }}
+        </span>
+        <h1 class="hero-title">
+            {{ 'ប្រព័ន្ធឆ្លាតវៃសម្គាល់ជំងឺស្រូវ' if session.get('lang') != 'en' else 'Rice Leaf Disease Identification'
+            }}
+        </h1>
+        <p class="hero-subtitle">
+            {{ 'ស្កេន ឬបង្ហោះរូបភាពស្លឹកស្រូវដើម្បីឱ្យ AI ជួយវិភាគរោគសញ្ញា ផ្តល់កម្រិតទំនុកចិត្ត
+            និងវិធានការការពារព្យាបាលទាន់ពេលវេលា។' if session.get('lang') != 'en' else 'Upload or snap a photo of a rice
+            leaf to detect diseases instantly with high accuracy, complete with treatment and prevention guidelines.' }}
+        </p>
+    </div>
+</section>
 
-        header {
-            background: #176b43;
-            color: white;
-            padding: 22px 8%;
-        }
+<main class="main-container">
 
-        header h1 { margin: 0; font-size: 28px; }
-        header p { margin-bottom: 0; }
+    <!-- Upload & Scanner Card -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <span>📷</span>
+                <span>{{ 'ពិនិត្យ និងវិភាគស្លឹកស្រូវ' if session.get('lang') != 'en' else 'Upload & Analyze Rice Leaf'
+                    }}</span>
+            </h2>
+            <span style="font-size: 0.88rem; color: var(--text-muted);">
+                {{ 'គាំទ្រ ៦ ប្រភេទជំងឺ' if session.get('lang') != 'en' else 'Supports 6 Rice Classes' }}
+            </span>
+        </div>
 
-        main {
-            width: min(900px, 92%);
-            margin: 35px auto;
-        }
+        <form method="POST" action="{{ url_for('index') }}" enctype="multipart/form-data" id="uploadForm">
+            <!-- Hidden native file input -->
+            <input type="file" id="imageInput" name="image" accept=".jpg,.jpeg,.png,.bmp,.webp" style="display: none;">
 
-        .card {
-            background: white;
-            padding: 28px;
-            margin-bottom: 22px;
-            border-radius: 18px;
-            box-shadow: 0 5px 22px #173d1810;
-        }
+            <!-- Drag & Drop Zone -->
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-icon">🌾</div>
+                <div class="drop-title">
+                    {{ 'ចុចទីនេះ ឬអូសទម្លាក់រូបភាពស្លឹកស្រូវ' if session.get('lang') != 'en' else 'Click to browse or
+                    drag & drop leaf image' }}
+                </div>
+                <div class="drop-hint">
+                    {{ 'គាំទ្រទម្រង់ JPG, JPEG, PNG, WEBP (ទំហំអតិបរមា 10MB)' if session.get('lang') != 'en' else
+                    'Supports JPG, JPEG, PNG, WEBP (Max 10MB)' }}
+                </div>
 
-        h2 { margin-top: 0; color: #176b43; }
+                <!-- Client-side Image Preview -->
+                <div class="preview-container" id="previewContainer">
+                    <img id="previewImg" class="preview-image" alt="Selected Leaf Preview">
+                    <div style="margin-top: 10px;">
+                        <button type="button" class="btn btn-danger btn-sm" id="removeImgBtn">
+                            ✕ {{ 'លុបរូបភាពចេញ' if session.get('lang') != 'en' else 'Remove Image' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-        input[type="file"] {
-            width: 100%;
-            padding: 14px;
-            border: 1px dashed #8caf96;
-            border-radius: 10px;
-            margin: 12px 0 18px;
-        }
+            <!-- Scanner Controls -->
+            <div class="scanner-actions">
+                <button type="button" class="btn btn-secondary" id="openCameraBtn">
+                    📸 {{ 'ថតរូបផ្ទាល់ពីទូរស័ព្ទ / កាមេរ៉ា' if session.get('lang') != 'en' else 'Take Photo with Camera'
+                    }}
+                </button>
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    🔍 {{ 'ចាប់ផ្តើមវិភាគ AI' if session.get('lang') != 'en' else 'Analyze Leaf with AI' }}
+                </button>
+            </div>
+        </form>
 
-        button {
-            background: #176b43;
-            color: white;
-            border: 0;
-            padding: 13px 22px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 16px;
-        }
+        <!-- Live Camera View Modal -->
+        <div id="cameraModal" class="camera-view">
+            <video id="cameraVideo" class="camera-video" autoplay playsinline></video>
+            <div style="margin-top: 12px; display: flex; justify-content: center; gap: 10px;">
+                <button type="button" class="btn btn-primary" id="capturePhotoBtn">
+                    📸 {{ 'ថតយករូបភាពនេះ' if session.get('lang') != 'en' else 'Capture Photo' }}
+                </button>
+                <button type="button" class="btn btn-secondary" id="closeCameraBtn">
+                    ✕ {{ 'បិទកាមេរ៉ា' if session.get('lang') != 'en' else 'Cancel' }}
+                </button>
+            </div>
+        </div>
+    </div>
 
-        button:hover { background: #105535; }
+    <!-- AI Diagnostic Result Card -->
+    {% if result %}
+    <div class="card" id="resultCard" style="border-top: 5px solid var(--primary);">
+        <div class="card-header">
+            <h2 class="card-title">
+                <span>🌿</span>
+                <span>{{ 'លទ្ធផលវិភាគពីរោគសញ្ញា' if session.get('lang') != 'en' else 'AI Diagnosis Result' }}</span>
+            </h2>
+            <div style="display: flex; gap: 8px;">
+                <!-- Audio Voice Narration -->
+                <button type="button" class="btn btn-outline btn-sm" id="ttsVoiceBtn"
+                        data-lang="{{ session.get('lang', 'km') }}"
+                        data-audio-file="{{ url_for('static', filename='audio/disease_' ~ result.disease.id ~ '.mp3') }}"
+                        data-text-km="{{ result.disease.name_km }}។ កម្រិតទំនុកចិត្ត {{ '%.1f'|format(result.confidence) }} ភាគរយ។ រោគសញ្ញា៖ {{ result.disease.symptoms_km[:160] | replace('\n', ' ') | replace('\"', '') | replace('\'', '') }}"
+                        data-text-en="Diagnosis: {{ result.disease.name_en }}. Confidence: {{ '%.1f'|format(result.confidence) }} percent. Symptoms: {{ result.disease.symptoms_en[:160] | replace('\n', ' ') | replace('\"', '') | replace('\'', '') }}">
+                    🔊 {{ 'ស្តាប់សំឡេងពន្យល់' if session.get('lang') != 'en' else 'Listen to Diagnosis' }}
+                </button>
 
-        .error {
-            background: #fff0ed;
-            color: #a32d20;
-            padding: 14px;
-            border-radius: 10px;
-        }
+                <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
+                    🖨️ {{ 'បោះពុម្ពរបាយការណ៍' if session.get('lang') != 'en' else 'Print Report' }}
+                </button>
+            </div>
+        </div>
 
-        .result-title { font-size: 23px; font-weight: bold; }
-        .confidence { color: #176b43; font-weight: bold; }
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: center;">
+            <!-- Uploaded Image -->
+            <div>
+                <img src="{{ result.image_url }}" alt="Diagnosed Leaf" class="preview-image"
+                    style="max-height: 280px; width: 100%; display: block; margin: 0 auto;">
+            </div>
 
-        .note {
-            font-size: 14px;
-            color: #5c6b60;
-            line-height: 1.7;
-        }
+            <!-- Diagnosis Summary -->
+            <div>
+                <span class="diagnosis-badge">
+                    {{ 'លទ្ធផលចម្បង' if session.get('lang') != 'en' else 'Primary Match' }}
+                </span>
 
-        footer {
-            text-align: center;
-            padding: 25px;
-            color: #657568;
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <h1>🌾 RiceCare AI</h1>
-        <p>ប្រព័ន្ធជំនួយសម្គាល់ជំងឺស្រូវដោយប្រើ AI</p>
-    </header>
+                <h3 style="font-size: 1.8rem; color: var(--primary); margin: 8px 0 4px;">
+                    {{ result.disease.name_km if session.get('lang') != 'en' else result.disease.name_en }}
+                </h3>
 
-    <main>
-        <section class="card">
-            <h2>ពិនិត្យស្លឹកស្រូវ</h2>
-            <p>សូមជ្រើសរើសរូបភាពស្លឹកស្រូវដែលអ្នកចង់ពិនិត្យ។</p>
+                <p style="color: var(--text-muted); font-size: 1.05rem; font-style: italic; margin-bottom: 16px;">
+                    {{ result.disease.name_en if session.get('lang') != 'en' else result.disease.name_km }}
+                </p>
 
-            <form method="POST" enctype="multipart/form-data">
-                <label for="image">ជ្រើសរើសរូបភាព (JPG, PNG, WEBP)</label>
-                <input
-                    type="file"
-                    id="image"
-                    name="image"
-                    accept=".jpg,.jpeg,.png,.bmp,.webp"
-                    required
-                >
-                <button type="submit">🔍 វិភាគរូបភាព</button>
-            </form>
-        </section>
+                <!-- Confidence Progress Bar -->
+                <div class="confidence-meter-container">
+                    <div class="confidence-header">
+                        <span>{{ 'កម្រិតទំនុកចិត្តរបស់ AI' if session.get('lang') != 'en' else 'AI Model Confidence'
+                            }}</span>
+                        <span style="color: var(--primary); font-size: 1.15rem; font-weight: 800;">
+                            {{ "%.2f"|format(result.confidence) }}%
+                        </span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-bar {% if result.confidence >= 80 %}progress-high{% elif result.confidence >= 60 %}progress-medium{% else %}progress-low{% endif %}"
+                            style="width: {{ result.confidence }}%;"></div>
+                    </div>
+                </div>
 
-        {% if error %}
-        <section class="card error">
-            {{ error }}
-        </section>
-        {% endif %}
+                <a href="{{ url_for('disease_detail', disease_id=result.disease.id) }}" class="btn btn-outline btn-sm">
+                    📖 {{ 'អានព័ត៌មានលម្អិតក្នុងបណ្ណាល័យ' if session.get('lang') != 'en' else 'View in Encyclopedia' }}
+                    →
+                </a>
+            </div>
+        </div>
 
-        {% if result %}
-        <section class="card">
-            <h2>លទ្ធផល AI</h2>
+        <!-- Symptoms Section -->
+        <h3 class="section-title">
+            <span>🔍</span>
+            <span>{{ 'រោគសញ្ញាសំខាន់ៗ' if session.get('lang') != 'en' else 'Key Disease Symptoms' }}</span>
+        </h3>
+        <div class="text-block">
+            {{ result.disease.symptoms_km if session.get('lang') != 'en' else result.disease.symptoms_en }}
+        </div>
 
-            <p class="result-title">
-                {{ result.info.get('khmer', result.class_name) }}
-            </p>
+        <!-- Prevention & Treatment Section -->
+        <h3 class="section-title">
+            <span>🌱</span>
+            <span>{{ 'វិធានការការពារ និងព្យាបាល' if session.get('lang') != 'en' else 'Prevention & Treatment Guidelines'
+                }}</span>
+        </h3>
+        <div class="text-block" style="border-left-color: #eab308;">
+            {{ result.disease.prevention_km if session.get('lang') != 'en' else result.disease.prevention_en }}
+        </div>
 
-            <p>Class: {{ result.class_name }}</p>
+        <!-- Disclaimer -->
+        <div
+            style="background: var(--warning-light); border: 1px solid #fde68a; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 0.88rem; color: #78350f; margin-top: 14px;">
+            ⚠️ <strong>{{ 'ចំណាំសំខាន់៖' if session.get('lang') != 'en' else 'Notice:' }}</strong>
+            {{ 'លទ្ធផលនេះជាជំនួយបច្ចេកវិទ្យា AI។ សូមពិគ្រោះជាមួយមន្ត្រីកសិកម្ម ឬអ្នកជំនាញស្រែចម្ការ
+            មុននឹងសម្រេចចិត្តបាញ់ថ្នាំគីមីក្នុងទ្រង់ទ្រាយធំ។' if session.get('lang') != 'en' else 'This AI diagnosis is
+            a screening aid. Please verify with local agricultural officers before purchasing or applying commercial
+            fungicides.' }}
+        </div>
+    </div>
+    {% endif %}
 
-            <p class="confidence">
-                កម្រិតទំនុកចិត្តរបស់ Model៖
-                {{ "%.2f"|format(result.confidence) }}%
-            </p>
+    <!-- 6 Supported Classes Overview Grid -->
+    <div class="card" style="margin-top: 36px;">
+        <div class="card-header">
+            <h2 class="card-title">
+                <span>📚</span>
+                <span>{{ 'ប្រភេទជំងឺស្រូវទាំង ៦ ដែលគាំទ្រដោយប្រព័ន្ធ' if session.get('lang') != 'en' else '6 Rice
+                    Disease Classes Supported' }}</span>
+            </h2>
+            <a href="{{ url_for('diseases_list') }}" class="btn btn-outline btn-sm">
+                {{ 'មើលទាំងអស់' if session.get('lang') != 'en' else 'Explore All' }} →
+            </a>
+        </div>
 
-            <h3>រោគសញ្ញាដែលអាចមាន</h3>
-            <p>
-                {{ result.info.get('symptoms',
-                'មិនមានព័ត៌មានសម្រាប់ Class នេះទេ។') }}
-            </p>
+        <div class="disease-grid">
+            {% for d in supported_diseases %}
+            <div class="disease-card">
+                <div>
+                    <h3 class="disease-card-title">
+                        {{ d.name_km if session.get('lang') != 'en' else d.name_en }}
+                    </h3>
+                    <div class="disease-card-en">
+                        {{ d.name_en if session.get('lang') != 'en' else d.name_km }}
+                    </div>
+                    <p class="disease-card-excerpt">
+                        {{ (d.symptoms_km if session.get('lang') != 'en' else d.symptoms_en)[:140] }}...
+                    </p>
+                </div>
+                <div>
+                    <a href="{{ url_for('disease_detail', disease_id=d.id) }}" class="btn btn-secondary btn-sm"
+                        style="width: 100%;">
+                        {{ 'មើលការពន្យល់' if session.get('lang') != 'en' else 'Learn More' }}
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
 
-            <h3>ការការពារបឋម</h3>
-            <p>
-                {{ result.info.get('prevention',
-                'សូមពិគ្រោះជាមួយអ្នកជំនាញកសិកម្ម។') }}
-            </p>
-
-            <p class="note">
-                លទ្ធផលនេះជាការព្យាករណ៍របស់ AI មិនមែនជាការធ្វើរោគវិនិច្ឆ័យដែលធានាត្រឹមត្រូវទេ។
-                សូមផ្ទៀងផ្ទាត់ជាមួយអ្នកជំនាញ ប្រសិនបើស្រូវមានរោគសញ្ញាជំងឺ។
-            </p>
-        </section>
-        {% endif %}
-
-        <section class="card note">
-            <strong>សូមចងចាំ៖</strong>
-            Model បច្ចុប្បន្នត្រូវបានបង្រៀនឱ្យចាត់ថ្នាក់តែស្លឹកស្រូវ ៦ ប្រភេទប៉ុណ្ណោះ។
-            កុំប្រើលទ្ធផលលើរូបភាពមនុស្ស សត្វ ឬរុក្ខជាតិផ្សេងៗ។
-            កម្រិតទំនុកចិត្តមិនមែនជាភាគរយធានាថាលទ្ធផលត្រឹមត្រូវនោះទេ។
-        </section>
-    </main>
-
-    <footer>RiceCare AI · Graduation Thesis Project</footer>
-</body>
-</html>
+</main>
+{% endblock %}

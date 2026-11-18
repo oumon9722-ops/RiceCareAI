@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ disease.name_km if session.get('lang') != 'en' else disease.name_en }} | RiceCare AI
+{% endblock %}
+
+{% block content %}
+<main class="main-container">
+    <div style="margin-bottom: 16px;">
+        <a href="{{ url_for('diseases_list') }}" class="btn btn-secondary btn-sm">
+            ← {{ 'ត្រឡប់ទៅបណ្ណាល័យ' if session.get('lang') != 'en' else 'Back to Encyclopedia' }}
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <span class="diagnosis-badge">CLASS #{{ disease.id }}</span>
+                <h1 style="font-size: 2rem; color: var(--primary); margin: 8px 0 4px;">
+                    {{ disease.name_km if session.get('lang') != 'en' else disease.name_en }}
+                </h1>
+                <p style="color: var(--text-muted); font-size: 1.1rem; font-style: italic;">
+                    {{ disease.name_en if session.get('lang') != 'en' else disease.name_km }}
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-outline btn-sm" id="ttsVoiceBtn"
+                    data-lang="{{ session.get('lang', 'km') }}"
+                    data-audio-file="{{ url_for('static', filename='audio/disease_' ~ disease.id ~ '.mp3') }}"
+                    data-text-km="{{ disease.name_km }}។ រោគសញ្ញា៖ {{ disease.symptoms_km[:160] | replace('\n', ' ') | replace('\"', '') | replace('
+                    \'', '' ) }}"
+                    data-text-en="Disease: {{ disease.name_en }}. Symptoms: {{ disease.symptoms_en[:160] | replace('\n', ' ') | replace('\"', '') | replace('
+                    \'', '' ) }}">
+                    🔊 {{ 'ស្តាប់ការណែនាំ' if session.get('lang') != 'en' else 'Listen to Audio' }}
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
+                    🖨️ {{ 'បោះពុម្ព' if session.get('lang') != 'en' else 'Print' }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Symptoms Section -->
+        <h2 class="section-title">
+            <span>🔍</span>
+            <span>{{ 'រោគសញ្ញាគ្លីនិក (Symptoms)' if session.get('lang') != 'en' else 'Clinical Symptoms' }}</span>
+        </h2>
+
+        <div class="text-block">
+            <h4 style="color: var(--primary); margin-bottom: 6px;">{{ 'ភាសាខ្មែរ (Khmer):' if session.get('lang') ==
+                'en' else 'ការពិពណ៌នារោគសញ្ញា៖' }}</h4>
+            {{ disease.symptoms_km }}
+        </div>
+
+        {% if session.get('lang') == 'en' or disease.symptoms_en %}
+        <div class="text-block" style="border-left-color: var(--info); background: var(--bg-card);">
+            <h4 style="color: var(--info); margin-bottom: 6px;">English Description:</h4>
+            {{ disease.symptoms_en }}
+        </div>
+        {% endif %}
+
+        <!-- Prevention & Control Section -->
+        <h2 class="section-title">
+            <span>🌱</span>
+            <span>{{ 'វិធានការការពារ និងព្យាបាល (Prevention & Treatment)' if session.get('lang') != 'en' else 'Agronomic
+                Management & Prevention' }}</span>
+        </h2>
+
+        <div class="text-block" style="border-left-color: var(--accent);">
+            <h4 style="color: var(--accent-hover); margin-bottom: 6px;">{{ 'ភាសាខ្មែរ (Khmer):' if session.get('lang')
+                == 'en' else 'វិធានការណែនាំ៖' }}</h4>
+            {{ disease.prevention_km }}
+        </div>
+
+        {% if session.get('lang') == 'en' or disease.prevention_en %}
+        <div class="text-block" style="border-left-color: #10b981; background: var(--bg-card);">
+            <h4 style="color: #10b981; margin-bottom: 6px;">English Guidelines:</h4>
+            {{ disease.prevention_en }}
+        </div>
+        {% endif %}
+
+        <!-- Khmer Voice Audio Recording & Upload Manager -->
+        <div style="margin-top: 28px; padding: 20px; background: var(--bg-card-muted); border-radius: var(--radius-md); border: 1px dashed var(--primary);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                <h3 style="color: var(--primary); font-size: 1.15rem; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <span>🎙️</span>
+                    <span>{{ 'ថត ឬបញ្ចូលសំឡេងពន្យល់ជាភាសាខ្មែរ (Khmer Voice Manager)' if session.get('lang') != 'en' else 'Record or Upload Khmer Voice Narration' }}</span>
+                </h3>
+                <span id="audioStatusText" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);"></span>
+            </div>
+
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+                {{ 'ដោយសារ Windows មិនមានសំឡេងភាសាខ្មែរស្រាប់ អ្នកអាចថតសំឡេងដោយផ្ទាល់តាមរយៈ Microphone ឬបញ្ចូលឯកសារ MP3 ដើម្បីឱ្យកសិករអាចស្តាប់ការពន្យល់ជាភាសាខ្មែរពិតៗ។' if session.get('lang') != 'en' else 'Since Windows lacks a native Khmer TTS engine, you can record authentic Khmer voice directly with your microphone or upload an MP3 file.' }}
+            </p>
+
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="recordAudioBtn" data-disease-id="{{ disease.id }}">
+                    🔴 {{ 'ថតសំឡេងផ្ទាល់' if session.get('lang') != 'en' else 'Record Voice with Mic' }}
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" id="stopRecordBtn" style="display: none;">
+                    ⏹️ {{ 'បញ្ចប់ & រក្សាទុក' if session.get('lang') != 'en' else 'Stop & Save' }}
+                </button>
+
+                <label class="btn btn-secondary btn-sm" style="margin: 0; cursor: pointer;">
+                    📁 {{ 'បញ្ចូលឯកសារ MP3' if session.get('lang') != 'en' else 'Upload MP3 File' }}
+                    <input type="file" id="audioFileInput" accept=".mp3,.wav,.m4a,.ogg" style="display: none;">
+                </label>
+            </div>
+
+            <div id="audioPlaybackContainer" style="margin-top: 14px;">
+                <audio id="existingAudioPlayer" controls style="width: 100%; max-width: 420px; display: none;"></audio>
+            </div>
+        </div>
+
+        <div style="margin-top: 24px; text-align: center;">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                📷 {{ 'សាកល្បងពិនិត្យស្លឹកស្រូវជាក់ស្តែង' if session.get('lang') != 'en' else 'Scan a Rice Leaf Now' }}
+            </a>
+        </div>
+    </div>
+</main>
+{% endblock %}

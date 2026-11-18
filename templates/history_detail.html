@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ 'ព័ត៌មានលម្អិតនៃកំណត់ត្រា #' ~ item.id if session.get('lang') != 'en' else 'Scan Report #' ~ item.id }} | RiceCare AI
+{% endblock %}
+
+{% block content %}
+<main class="main-container">
+    <div style="margin-bottom: 16px;">
+        <a href="{{ url_for('history') }}" class="btn btn-secondary btn-sm">
+            ← {{ 'ត្រឡប់ទៅប្រវត្តិស្កេន' if session.get('lang') != 'en' else 'Back to History' }}
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <span class="diagnosis-badge">RECORD #{{ item.id }}</span>
+                <h1 style="font-size: 1.8rem; color: var(--primary); margin: 6px 0 2px;">
+                    {{ item.name_km if session.get('lang') != 'en' else item.name_en }}
+                </h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">
+                    {{ 'កាលបរិច្ឆេទស្កេន៖' if session.get('lang') != 'en' else 'Scanned on:' }} {{ item.created_at }}
+                    {% if item.username %} · {{ 'ដោយ៖' if session.get('lang') != 'en' else 'By:' }} {{ item.username }}{% endif %}
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
+                    🖨️ {{ 'បោះពុម្ពរបាយការណ៍' if session.get('lang') != 'en' else 'Print Report' }}
+                </button>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: center;">
+            <div>
+                <img src="{{ url_for('static', filename=item.image_path) }}" alt="Diagnosed leaf" class="preview-image" style="max-height: 300px; width: 100%; display: block; margin: 0 auto;">
+            </div>
+
+            <div>
+                <h3 style="color: var(--primary); font-size: 1.5rem; margin-bottom: 6px;">
+                    {{ item.name_km if session.get('lang') != 'en' else item.name_en }}
+                </h3>
+                <p style="color: var(--text-light); font-style: italic; margin-bottom: 16px;">
+                    {{ item.name_en if session.get('lang') != 'en' else item.name_km }}
+                </p>
+
+                <div class="confidence-meter-container">
+                    <div class="confidence-header">
+                        <span>{{ 'កម្រិតទំនុកចិត្ត' if session.get('lang') != 'en' else 'Confidence' }}</span>
+                        <span style="color: var(--primary); font-size: 1.15rem; font-weight: 800;">
+                            {{ "%.2f"|format(item.confidence) }}%
+                        </span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-bar {% if item.confidence >= 80 %}progress-high{% elif item.confidence >= 60 %}progress-medium{% else %}progress-low{% endif %}"
+                             style="width: {{ item.confidence }}%;"></div>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('disease_detail', disease_id=item.disease_id) }}" class="btn btn-outline btn-sm">
+                    📖 {{ 'អានព័ត៌មានលម្អិតអំពីជំងឺនេះ' if session.get('lang') != 'en' else 'Read Full Guide in Encyclopedia' }} →
+                </a>
+            </div>
+        </div>
+
+        <h3 class="section-title">
+            <span>🔍</span>
+            <span>{{ 'រោគសញ្ញា' if session.get('lang') != 'en' else 'Symptoms' }}</span>
+        </h3>
+        <div class="text-block">
+            {{ item.symptoms_km if session.get('lang') != 'en' else item.symptoms_en }}
+        </div>
+
+        <h3 class="section-title">
+            <span>🌱</span>
+            <span>{{ 'វិធានការការពារ និងព្យាបាល' if session.get('lang') != 'en' else 'Prevention & Treatment' }}</span>
+        </h3>
+        <div class="text-block" style="border-left-color: var(--accent);">
+            {{ item.prevention_km if session.get('lang') != 'en' else item.prevention_en }}
+        </div>
+    </div>
+</main>
+{% endblock %}

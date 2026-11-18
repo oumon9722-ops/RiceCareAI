@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ 'បណ្ណាល័យជំងឺស្រូវ | RiceCare AI' if session.get('lang') != 'en' else 'Rice Disease Encyclopedia | RiceCare AI' }}
+{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding: 32px 24px;">
+    <div class="hero-content">
+        <h1 class="hero-title" style="font-size: 2rem;">
+            📖 {{ 'បណ្ណាល័យជំងឺ និងសុខភាពស្រូវ' if session.get('lang') != 'en' else 'Rice Disease Encyclopedia' }}
+        </h1>
+        <p class="hero-subtitle">
+            {{ 'ឯកសារយោងផ្លូវការអំពីជំងឺស្រូវទាំង ៦ ប្រភេទ រោគសញ្ញា និងវិធានការការពារសម្រាប់កសិករកម្ពុជា' if session.get('lang') != 'en' else 'Comprehensive bilingual knowledge base covering the 6 primary rice disease classes, symptoms, and agronomic management.' }}
+        </p>
+    </div>
+</section>
+
+<main class="main-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <span>🌾</span>
+                <span>{{ 'បញ្ជីជំងឺទាំង ៦ ប្រភេទ' if session.get('lang') != 'en' else '6 Rice Classes Directory' }}</span>
+            </h2>
+            <span class="diagnosis-badge">
+                {{ diseases|length }} {{ 'ប្រភេទ' if session.get('lang') != 'en' else 'Classes' }}
+            </span>
+        </div>
+
+        <div class="disease-grid">
+            {% for d in diseases %}
+            <div class="disease-card">
+                <div>
+                    <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-light);">CLASS #{{ d.id }}</span>
+                    <h3 class="disease-card-title">
+                        {{ d.name_km if session.get('lang') != 'en' else d.name_en }}
+                    </h3>
+                    <div class="disease-card-en">
+                        {{ d.name_en if session.get('lang') != 'en' else d.name_km }}
+                    </div>
+
+                    <div style="margin: 12px 0;">
+                        <strong style="font-size: 0.88rem; color: var(--primary);">
+                            {{ 'រោគសញ្ញាសង្ខេប៖' if session.get('lang') != 'en' else 'Quick Symptoms:' }}
+                        </strong>
+                        <p class="disease-card-excerpt">
+                            {{ (d.symptoms_km if session.get('lang') != 'en' else d.symptoms_en)[:160] }}...
+                        </p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <a href="{{ url_for('disease_detail', disease_id=d.id) }}" class="btn btn-primary btn-sm" style="width: 100%;">
+                        🔍 {{ 'អានព័ត៌មានលម្អិត & វិធីព្យាបាល' if session.get('lang') != 'en' else 'Full Details & Treatment' }} →
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ 'ចូលប្រើប្រព័ន្ធ | RiceCare AI' if session.get('lang') != 'en' else 'Login | RiceCare AI' }}
+{% endblock %}
+
+{% block content %}
+<main class="main-container">
+    <div class="card auth-wrapper">
+        <div class="card-header" style="justify-content: center; text-align: center;">
+            <h2 class="card-title">
+                <span>🔐</span>
+                <span>{{ 'ចូលប្រើប្រាស់ RiceCare AI' if session.get('lang') != 'en' else 'Sign In to RiceCare AI' }}</span>
+            </h2>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label for="identifier">
+                    {{ 'ឈ្មោះគណនី ឬ អ៊ីមែល' if session.get('lang') != 'en' else 'Username or Email' }}
+                </label>
+                <input type="text" id="identifier" name="identifier" class="form-control" placeholder="admin or farmer" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">
+                    {{ 'ពាក្យសម្ងាត់' if session.get('lang') != 'en' else 'Password' }}
+                </label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                {{ 'ចូលគណនី' if session.get('lang') != 'en' else 'Log In' }}
+            </button>
+        </form>
+
+        <div style="margin-top: 20px; padding: 14px; background: var(--bg-card-muted); border-radius: var(--radius-sm); font-size: 0.85rem; color: var(--text-muted);">
+            <strong>💡 {{ 'គណនីសាកល្បង (Demo Accounts):' if session.get('lang') != 'en' else 'Demo Credentials:' }}</strong>
+            <ul style="margin: 6px 0 0 18px;">
+                <li>Admin: <code>admin</code> / <code>admin123</code></li>
+                <li>Farmer: <code>farmer</code> / <code>farmer123</code></li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 18px; font-size: 0.9rem;">
+            {{ 'មិនទាន់មានគណនី?' if session.get('lang') != 'en' else "Don't have an account?" }}
+            <a href="{{ url_for('register') }}" style="color: var(--primary); font-weight: 700;">
+                {{ 'ចុះឈ្មោះទីនេះ' if session.get('lang') != 'en' else 'Register here' }}
+            </a>
+        </div>
+    </div>
+</main>
+{% endblock %}

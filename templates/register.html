@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ 'ចុះឈ្មោះគណនីថ្មី | RiceCare AI' if session.get('lang') != 'en' else 'Register Account | RiceCare AI' }}
+{% endblock %}
+
+{% block content %}
+<main class="main-container">
+    <div class="card auth-wrapper">
+        <div class="card-header" style="justify-content: center; text-align: center;">
+            <h2 class="card-title">
+                <span>📝</span>
+                <span>{{ 'បង្កើតគណនី RiceCare AI' if session.get('lang') != 'en' else 'Create RiceCare AI Account' }}</span>
+            </h2>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-group">
+                <label for="username">
+                    {{ 'ឈ្មោះគណនី (Username)' if session.get('lang') != 'en' else 'Username' }}
+                </label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="e.g. sokha_farmer" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="email">
+                    {{ 'អ៊ីមែល (Email)' if session.get('lang') != 'en' else 'Email' }}
+                </label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="farmer@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">
+                    {{ 'ពាក្យសម្ងាត់ (Password - យ៉ាងហោច 6 តួ)' if session.get('lang') != 'en' else 'Password (Min 6 characters)' }}
+                </label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" minlength="6" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">
+                    {{ 'បញ្ជាក់ពាក្យសម្ងាត់' if session.get('lang') != 'en' else 'Confirm Password' }}
+                </label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="••••••••" minlength="6" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                {{ 'ចុះឈ្មោះឥឡូវនេះ' if session.get('lang') != 'en' else 'Register Now' }}
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 18px; font-size: 0.9rem;">
+            {{ 'មានគណនីរួចហើយ?' if session.get('lang') != 'en' else 'Already have an account?' }}
+            <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 700;">
+                {{ 'ចូលគណនី' if session.get('lang') != 'en' else 'Login here' }}
+            </a>
+        </div>
+    </div>
+</main>
+{% endblock %}

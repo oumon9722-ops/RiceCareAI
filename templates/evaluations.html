@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ 'ស្រាវជ្រាវ & ការវាយតម្លៃ Model | RiceCare AI' if session.get('lang') != 'en' else 'Research & Model Evaluations | RiceCare AI' }}
+{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding: 32px 24px;">
+    <div class="hero-content">
+        <h1 class="hero-title" style="font-size: 2rem;">
+            📊 {{ 'ការវាយតម្លៃ និងស្រាវជ្រាវ AI Model' if session.get('lang') != 'en' else 'AI Model Evaluations & Research' }}
+        </h1>
+        <p class="hero-subtitle">
+            {{ 'ស្ថិតិបច្ចេកទេស ការវាស់ស្ទង់សមត្ថភាពម៉ូដែល MobileNetV2 និងទិន្នន័យស្រាវជ្រាវបញ្ចប់ការសិក្សាឆ្នាំទី៤' if session.get('lang') != 'en' else 'Empirical performance metrics, MobileNetV2 evaluation benchmarks, and thesis research findings.' }}
+        </p>
+    </div>
+</section>
+
+<main class="main-container">
+
+    <!-- Overall Key Performance Indicators -->
+    {% if evaluations %}
+    {% set latest = evaluations[0] %}
+    <div class="metrics-row">
+        <div class="metric-card">
+            <div class="metric-card-title">{{ 'កម្រិតភាពត្រឹមត្រូវ (Accuracy)' if session.get('lang') != 'en' else 'Overall Accuracy' }}</div>
+            <div class="metric-card-value">{{ "%.2f"|format(latest.accuracy * 100) }}%</div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">{{ latest.model_name }}</span>
+        </div>
+        <div class="metric-card">
+            <div class="metric-card-title">{{ 'ភាពជាក់លាក់ (Precision)' if session.get('lang') != 'en' else 'Precision (Macro)' }}</div>
+            <div class="metric-card-value">{{ "%.2f"|format(latest.precision * 100) }}%</div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Test dataset (15%)</span>
+        </div>
+        <div class="metric-card">
+            <div class="metric-card-title">{{ 'សមត្ថភាពចាប់យក (Recall)' if session.get('lang') != 'en' else 'Recall (Macro)' }}</div>
+            <div class="metric-card-value">{{ "%.2f"|format(latest.recall * 100) }}%</div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Stratified test split</span>
+        </div>
+        <div class="metric-card">
+            <div class="metric-card-title">{{ 'ពិន្ទុ F1-Score' if session.get('lang') != 'en' else 'F1-Score' }}</div>
+            <div class="metric-card-value">{{ "%.4f"|format(latest.f1_score) }}</div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Harmonic mean</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Model Evaluations Table (Table 5) -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <span>📋</span>
+                <span>{{ 'តារាងប្រៀបធៀបគំរូ AI (Model Evaluations Table)' if session.get('lang') != 'en' else 'Model Evaluations Benchmark Table' }}</span>
+            </h2>
+            <span class="diagnosis-badge">Table 5 in Database</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>{{ 'ឈ្មោះម៉ូដែល' if session.get('lang') != 'en' else 'Model Name' }}</th>
+                        <th>{{ 'Accuracy' if session.get('lang') != 'en' else 'Accuracy' }}</th>
+                        <th>{{ 'Precision' if session.get('lang') != 'en' else 'Precision' }}</th>
+                        <th>{{ 'Recall' if session.get('lang') != 'en' else 'Recall' }}</th>
+                        <th>{{ 'F1-Score' if session.get('lang') != 'en' else 'F1-Score' }}</th>
+                        <th>{{ 'កាលបរិច្ឆេទវាយតម្លៃ' if session.get('lang') != 'en' else 'Evaluated At' }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ev in evaluations %}
+                    <tr>
+                        <td>{{ ev.id }}</td>
+                        <td><strong>{{ ev.model_name }}</strong></td>
+                        <td style="color: var(--primary); font-weight: 700;">{{ "%.2f"|format(ev.accuracy * 100) }}%</td>
+                        <td>{{ "%.2f"|format(ev.precision * 100) }}%</td>
+                        <td>{{ "%.2f"|format(ev.recall * 100) }}%</td>
+                        <td><strong>{{ "%.4f"|format(ev.f1_score) }}</strong></td>
+                        <td style="font-size: 0.85rem; color: var(--text-muted);">{{ ev.evaluated_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Training Curve Chart -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <span>📈</span>
+                <span>{{ 'ក្រាហ្វិកបណ្តុះបណ្តាល (Accuracy & Loss Curves)' if session.get('lang') != 'en' else 'Training & Validation Curves' }}</span>
+            </h2>
+        </div>
+        
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 16px;">
+            {{ 'ក្រាហ្វិកបង្ហាញពីដំណើរការហ្វឹកហាត់ (Training) និងផ្ទៀងផ្ទាត់ (Validation) នៃម៉ូដែល MobileNetV2 លើ 10 Epochs ដែលធានាថាមិនមាន Overfitting ឡើយ។' if session.get('lang') != 'en' else 'Visual representation of training vs. validation accuracy and categorical crossentropy loss across 10 epochs.' }}
+        </p>
+
+        <div class="chart-container">
+            <img src="{{ url_for('static', filename='images/training_history.png') }}" alt="Training History Chart" class="chart-image">
+        </div>
+    </div>
+
+    <!-- Research Technical Specifications -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <span>⚙️</span>
+                <span>{{ 'លក្ខណៈបច្ចេកទេសនៃគំរូ AI (Model Specifications)' if session.get('lang') != 'en' else 'Technical Architecture Specifications' }}</span>
+            </h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
+            <div style="background: var(--bg-card-muted); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                <strong>{{ 'ស្ថាបត្យកម្មម៉ូដែល' if session.get('lang') != 'en' else 'Backbone Architecture' }}</strong>
+                <p style="color: var(--primary); font-weight: 700; margin-top: 4px;">MobileNetV2 (Transfer Learning)</p>
+            </div>
+            <div style="background: var(--bg-card-muted); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                <strong>{{ 'ទំហំរូបភាពបញ្ចូល' if session.get('lang') != 'en' else 'Input Resolution' }}</strong>
+                <p style="color: var(--primary); font-weight: 700; margin-top: 4px;">224 × 224 × 3 (RGB)</p>
+            </div>
+            <div style="background: var(--bg-card-muted); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                <strong>{{ 'ការបែងចែកទិន្នន័យ' if session.get('lang') != 'en' else 'Dataset Split' }}</strong>
+                <p style="color: var(--primary); font-weight: 700; margin-top: 4px;">70% Train / 15% Val / 15% Test</p>
+            </div>
+            <div style="background: var(--bg-card-muted); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                <strong>{{ 'Optimizer & Loss' if session.get('lang') != 'en' else 'Optimizer & Loss' }}</strong>
+                <p style="color: var(--primary); font-weight: 700; margin-top: 4px;">Adam (lr=1e-4) / Categorical Crossentropy</p>
+            </div>
+        </div>
+    </div>
+
+</main>
+{% endblock %}

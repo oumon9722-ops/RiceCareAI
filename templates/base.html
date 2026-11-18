@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'km') }}" data-theme="{{ session.get('theme', 'light') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RiceCare AI | AI Rice Disease Diagnosis{% endblock %}</title>
+    
+    <!-- Google Fonts for Khmer & Latin typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Main Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Main Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="brand-logo">
+                <span class="brand-icon">🌾</span>
+                <span>RiceCare AI</span>
+            </a>
+
+            <ul class="nav-links">
+                <li class="nav-item {% if request.endpoint == 'index' %}active{% endif %}">
+                    <a href="{{ url_for('index') }}">
+                        <span>🔍</span>
+                        <span>{{ 'ពិនិត្យជំងឺ' if session.get('lang') != 'en' else 'Diagnose' }}</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint in ['diseases_list', 'disease_detail'] %}active{% endif %}">
+                    <a href="{{ url_for('diseases_list') }}">
+                        <span>📖</span>
+                        <span>{{ 'បណ្ណាល័យជំងឺ' if session.get('lang') != 'en' else 'Encyclopedia' }}</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint in ['history', 'history_detail'] %}active{% endif %}">
+                    <a href="{{ url_for('history') }}">
+                        <span>📜</span>
+                        <span>{{ 'ប្រវត្តិពិនិត្យ' if session.get('lang') != 'en' else 'History' }}</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint == 'evaluations' %}active{% endif %}">
+                    <a href="{{ url_for('evaluations') }}">
+                        <span>📊</span>
+                        <span>{{ 'ស្រាវជ្រាវ & AI' if session.get('lang') != 'en' else 'AI Research' }}</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint == 'settings' %}active{% endif %}">
+                    <a href="{{ url_for('settings') }}">
+                        <span>⚙️</span>
+                        <span>{{ 'ការកំណត់' if session.get('lang') != 'en' else 'Settings' }}</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="nav-actions">
+                <!-- Language Toggle Button -->
+                <a href="{{ url_for('switch_language', lang='en' if session.get('lang') != 'en' else 'km') }}" class="btn btn-secondary btn-sm" title="Switch Language">
+                    {{ '🇬🇧 EN' if session.get('lang') != 'en' else '🇰🇭 ខ្មែរ' }}
+                </a>
+
+                <!-- Theme Toggle Button -->
+                <button type="button" class="btn-icon" id="themeToggleBtn" title="Toggle Dark/Light Mode">
+                    🌙
+                </button>
+
+                <!-- Authentication Pill -->
+                {% if session.get('user_id') %}
+                    <span style="font-size: 0.9rem; font-weight: 600; color: var(--primary);">
+                        👤 {{ session.get('username') }}
+                        {% if session.get('role') == 'admin' %}<small style="background:var(--primary); color:white; padding:2px 6px; border-radius:4px; font-size:0.75rem;">ADMIN</small>{% endif %}
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">
+                        {{ 'ចាកចេញ' if session.get('lang') != 'en' else 'Logout' }}
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">
+                        {{ 'ចូលគណនី' if session.get('lang') != 'en' else 'Login' }}
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">
+                        {{ 'ចុះឈ្មោះ' if session.get('lang') != 'en' else 'Sign Up' }}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash Alerts -->
+    <div class="main-container" style="margin-bottom: 0; padding-bottom: 0;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Dynamic Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Footer -->
+    <footer>
+        <div class="nav-container" style="justify-content: center; flex-direction: column; text-align: center; gap: 8px;">
+            <p><strong>🌾 RiceCare AI</strong> · {{ 'ប្រព័ន្ធឆ្លាតវៃសម្គាល់ និងព្យាបាលជំងឺស្រូវដោយប្រើ MobileNetV2 Deep Learning' if session.get('lang') != 'en' else 'Intelligent Rice Leaf Disease Diagnosis & Management Powered by MobileNetV2 Deep Learning' }}</p>
+            <p style="font-size: 0.85rem; color: var(--text-light);">
+                Graduation Thesis Project · Year 4 Information & Technology · {{ 'រក្សាសិទ្ធិគ្រប់យ៉ាង' if session.get('lang') != 'en' else 'All Rights Reserved' }} © 2026
+            </p>
+        </div>
+    </footer>
+
+    <!-- Main JavaScript Bundle -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
