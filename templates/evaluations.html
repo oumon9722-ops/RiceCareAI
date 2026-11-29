@@ -5,10 +5,11 @@
 {% endblock %}
 
 {% block content %}
-<section class="hero" style="padding: 32px 24px;">
+<section class="hero">
     <div class="hero-content">
-        <h1 class="hero-title" style="font-size: 2rem;">
-            📊 {{ 'ការវាយតម្លៃ និងស្រាវជ្រាវ AI Model' if session.get('lang') != 'en' else 'AI Model Evaluations & Research' }}
+        <h1 class="hero-title">
+            <span>📊</span>
+            <span>{{ 'ការវាយតម្លៃ និងស្រាវជ្រាវ AI Model' if session.get('lang') != 'en' else 'AI Model Evaluations & Research' }}</span>
         </h1>
         <p class="hero-subtitle">
             {{ 'ស្ថិតិបច្ចេកទេស ការវាស់ស្ទង់សមត្ថភាពម៉ូដែល MobileNetV2 និងទិន្នន័យស្រាវជ្រាវបញ្ចប់ការសិក្សាឆ្នាំទី៤' if session.get('lang') != 'en' else 'Empirical performance metrics, MobileNetV2 evaluation benchmarks, and thesis research findings.' }}

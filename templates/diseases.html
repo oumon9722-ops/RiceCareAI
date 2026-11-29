@@ -5,10 +5,11 @@
 {% endblock %}
 
 {% block content %}
-<section class="hero" style="padding: 32px 24px;">
+<section class="hero">
     <div class="hero-content">
-        <h1 class="hero-title" style="font-size: 2rem;">
-            📖 {{ 'បណ្ណាល័យជំងឺ និងសុខភាពស្រូវ' if session.get('lang') != 'en' else 'Rice Disease Encyclopedia' }}
+        <h1 class="hero-title">
+            <span>📖</span>
+            <span>{{ 'បណ្ណាល័យជំងឺ និងសុខភាពស្រូវ' if session.get('lang') != 'en' else 'Rice Disease Encyclopedia' }}</span>
         </h1>
         <p class="hero-subtitle">
             {{ 'ឯកសារយោងផ្លូវការអំពីជំងឺស្រូវទាំង ៦ ប្រភេទ រោគសញ្ញា និងវិធានការការពារសម្រាប់កសិករកម្ពុជា' if session.get('lang') != 'en' else 'Comprehensive bilingual knowledge base covering the 6 primary rice disease classes, symptoms, and agronomic management.' }}

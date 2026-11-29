@@ -54,7 +54,7 @@
                     </div>
                     <div class="progress-track">
                         <div class="progress-bar {% if item.confidence >= 80 %}progress-high{% elif item.confidence >= 60 %}progress-medium{% else %}progress-low{% endif %}"
-                             style="width: {{ item.confidence }}%;"></div>
+                             data-confidence="{{ '%.2f'|format(item.confidence) }}"></div>
                     </div>
                 </div>
 

@@ -5,6 +5,19 @@
 
 document.addEventListener("DOMContentLoaded", () => {
     // -------------------------------------------------------------
+    // Animate Confidence Progress Bars
+    // -------------------------------------------------------------
+    document.querySelectorAll(".progress-bar[data-confidence]").forEach(bar => {
+        const val = parseFloat(bar.getAttribute("data-confidence"));
+        if (!isNaN(val)) {
+            // Animate smoothly to percentage
+            setTimeout(() => {
+                bar.style.width = Math.min(Math.max(val, 0), 100) + "%";
+            }, 100);
+        }
+    });
+
+    // -------------------------------------------------------------
     // 1. Theme Management (Light / Dark)
     // -------------------------------------------------------------
     const themeToggleBtn = document.getElementById("themeToggleBtn");
@@ -451,7 +464,51 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -------------------------------------------------------------
-    // 5. Flash Alerts Auto-dismiss
+    // 6. Interactive Auth Helpers (Password Toggle & Quick Demo Fill)
+    // -------------------------------------------------------------
+    const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+    const passwordInput = document.getElementById("password");
+
+    if (togglePasswordBtn && passwordInput) {
+        togglePasswordBtn.addEventListener("click", () => {
+            const isPassword = passwordInput.getAttribute("type") === "password";
+            passwordInput.setAttribute("type", isPassword ? "text" : "password");
+            togglePasswordBtn.textContent = isPassword ? "🙈" : "👁️";
+        });
+    }
+
+    const fillDemoFarmerBtn = document.getElementById("fillDemoFarmer");
+    const fillDemoAdminBtn = document.getElementById("fillDemoAdmin");
+    const identifierInput = document.getElementById("identifier");
+
+    if (fillDemoFarmerBtn && identifierInput && passwordInput) {
+        fillDemoFarmerBtn.addEventListener("click", () => {
+            identifierInput.value = "farmer@ricecare.ai";
+            passwordInput.value = "farmer123";
+            identifierInput.focus();
+        });
+    }
+
+    if (fillDemoAdminBtn && identifierInput && passwordInput) {
+        fillDemoAdminBtn.addEventListener("click", () => {
+            identifierInput.value = "admin@ricecare.ai";
+            passwordInput.value = "admin123";
+            identifierInput.focus();
+        });
+    }
+
+    const forgotPasswordLink = document.getElementById("forgotPasswordLink");
+    if (forgotPasswordLink) {
+        forgotPasswordLink.addEventListener("click", (e) => {
+            const isKm = document.documentElement.getAttribute("lang") !== "en";
+            alert(isKm
+                ? "សូមទាក់ទងអ្នកគ្រប់គ្រងប្រព័ន្ធតាមរយៈអ៊ីមែល (admin@ricecare.ai) ដើម្បីកំណត់ពាក្យសម្ងាត់ឡើងវិញ។"
+                : "Please contact the system administrator at admin@ricecare.ai to reset your password.");
+        });
+    }
+
+    // -------------------------------------------------------------
+    // 7. Flash Alerts Auto-dismiss
     // -------------------------------------------------------------
     const alerts = document.querySelectorAll(".alert");
     alerts.forEach(alert => {

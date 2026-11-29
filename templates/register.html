@@ -1,59 +1,132 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'km') }}" data-theme="{{ session.get('theme', 'light') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiceCare AI | Register</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body style="margin: 0; padding: 0;">
 
-{% block title %}
-{{ 'ចុះឈ្មោះគណនីថ្មី | RiceCare AI' if session.get('lang') != 'en' else 'Register Account | RiceCare AI' }}
-{% endblock %}
+    <div class="clean-auth-wrapper">
+        <a href="{{ url_for('index') }}" class="clean-back-btn" title="Back to Homepage">
+            <span>←</span>
+            <span>{{ 'ត្រឡប់ទៅទំព័រដើម' if session.get('lang') != 'en' else 'Back' }}</span>
+        </a>
 
-{% block content %}
-<main class="main-container">
-    <div class="card auth-wrapper">
-        <div class="card-header" style="justify-content: center; text-align: center;">
-            <h2 class="card-title">
-                <span>📝</span>
-                <span>{{ 'បង្កើតគណនី RiceCare AI' if session.get('lang') != 'en' else 'Create RiceCare AI Account' }}</span>
-            </h2>
+        <!-- Left Panel: Minimal & Clean -->
+        <div class="clean-panel-left">
+            <div>
+                <div class="clean-brand-name">RiceCare AI</div>
+                <div class="clean-gold-bar"></div>
+
+                <h1 class="clean-hero-heading">
+                    Join the<br>RiceCare AI
+                </h1>
+
+                <p class="clean-hero-subtitle">
+                    {{ 'ការថែទាំដំណាំស្រូវកាន់តែឆ្លាតវៃ' if session.get('lang') != 'en' else 'Smarter care for your rice crops.' }}
+                </p>
+            </div>
+
+            <div class="clean-illustration-box">
+                <img src="{{ url_for('static', filename='images/rice_plant_clean.png') }}"
+                     alt="Rice Crop Illustration"
+                     class="clean-rice-img">
+            </div>
         </div>
 
-        <form method="POST" action="{{ url_for('register') }}">
-            <div class="form-group">
-                <label for="username">
-                    {{ 'ឈ្មោះគណនី (Username)' if session.get('lang') != 'en' else 'Username' }}
-                </label>
-                <input type="text" id="username" name="username" class="form-control" placeholder="e.g. sokha_farmer" required autofocus>
+        <!-- Right Panel: Register Form Card -->
+        <div class="clean-panel-right">
+            <div class="clean-form-card">
+                
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}" style="margin-bottom: 20px;">
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <h2 class="clean-card-title">RiceCare AI</h2>
+                <p class="clean-card-subtitle">
+                    {{ 'បង្កើតគណនីថ្មីរបស់អ្នក' if session.get('lang') != 'en' else 'Create your account' }}
+                </p>
+
+                <form method="POST" action="{{ url_for('register') }}">
+                    <div>
+                        <label class="clean-label" for="username">
+                            {{ 'ឈ្មោះគណនី (Username)' if session.get('lang') != 'en' else 'Username' }}
+                        </label>
+                        <input type="text"
+                               id="username"
+                               name="username"
+                               class="clean-input"
+                               placeholder="e.g. sokha_farmer"
+                               required
+                               autofocus>
+                    </div>
+
+                    <div>
+                        <label class="clean-label" for="email">
+                            {{ 'អ៊ីមែល (Email)' if session.get('lang') != 'en' else 'Email address' }}
+                        </label>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               class="clean-input"
+                               placeholder="farmer@example.com"
+                               required>
+                    </div>
+
+                    <div>
+                        <label class="clean-label" for="password">
+                            {{ 'ពាក្យសម្ងាត់' if session.get('lang') != 'en' else 'Password (Min 6 characters)' }}
+                        </label>
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="clean-input"
+                               placeholder="••••••••"
+                               minlength="6"
+                               required>
+                    </div>
+
+                    <div>
+                        <label class="clean-label" for="confirm_password">
+                            {{ 'បញ្ជាក់ពាក្យសម្ងាត់' if session.get('lang') != 'en' else 'Confirm Password' }}
+                        </label>
+                        <input type="password"
+                               id="confirm_password"
+                               name="confirm_password"
+                               class="clean-input"
+                               placeholder="••••••••"
+                               minlength="6"
+                               required>
+                    </div>
+
+                    <button type="submit" class="clean-login-btn" style="margin-top: 6px;">
+                        {{ 'ចុះឈ្មោះ' if session.get('lang') != 'en' else 'Sign up' }}
+                    </button>
+                </form>
+
+                <div class="clean-bottom-text">
+                    {{ 'មានគណនីរួចហើយ?' if session.get('lang') != 'en' else 'Already have an account?' }}
+                    <a href="{{ url_for('login') }}">
+                        {{ 'ចូលគណនី' if session.get('lang') != 'en' else 'Log in' }}
+                    </a>
+                </div>
             </div>
-
-            <div class="form-group">
-                <label for="email">
-                    {{ 'អ៊ីមែល (Email)' if session.get('lang') != 'en' else 'Email' }}
-                </label>
-                <input type="email" id="email" name="email" class="form-control" placeholder="farmer@example.com" required>
-            </div>
-
-            <div class="form-group">
-                <label for="password">
-                    {{ 'ពាក្យសម្ងាត់ (Password - យ៉ាងហោច 6 តួ)' if session.get('lang') != 'en' else 'Password (Min 6 characters)' }}
-                </label>
-                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" minlength="6" required>
-            </div>
-
-            <div class="form-group">
-                <label for="confirm_password">
-                    {{ 'បញ្ជាក់ពាក្យសម្ងាត់' if session.get('lang') != 'en' else 'Confirm Password' }}
-                </label>
-                <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="••••••••" minlength="6" required>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
-                {{ 'ចុះឈ្មោះឥឡូវនេះ' if session.get('lang') != 'en' else 'Register Now' }}
-            </button>
-        </form>
-
-        <div style="text-align: center; margin-top: 18px; font-size: 0.9rem;">
-            {{ 'មានគណនីរួចហើយ?' if session.get('lang') != 'en' else 'Already have an account?' }}
-            <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 700;">
-                {{ 'ចូលគណនី' if session.get('lang') != 'en' else 'Login here' }}
-            </a>
         </div>
     </div>
-</main>
-{% endblock %}
+
+</body>
+</html>

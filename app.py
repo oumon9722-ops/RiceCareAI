@@ -10,6 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent
 os.environ["KERAS_HOME"] = str(BASE_DIR / ".keras")
 
 import tensorflow as tf
+# pyrefly: ignore[missing-import]
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 from flask import (
     Flask,
@@ -157,6 +158,12 @@ def index():
             )
 
     return render_template("index.html", result=result)
+
+
+@app.route("/detect")
+def detect():
+    """Redirect to homepage scanner section."""
+    return redirect(url_for("index", _anchor="scanner"))
 
 
 # ==========================================

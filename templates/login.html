@@ -1,53 +1,118 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'km') }}" data-theme="{{ session.get('theme', 'light') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiceCare AI | Login</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body style="margin: 0; padding: 0;">
 
-{% block title %}
-{{ 'ចូលប្រើប្រព័ន្ធ | RiceCare AI' if session.get('lang') != 'en' else 'Login | RiceCare AI' }}
-{% endblock %}
+    <div class="clean-auth-wrapper">
+        <!-- Minimal Back Link -->
+        <a href="{{ url_for('index') }}" class="clean-back-btn" title="Back to Homepage">
+            <span>←</span>
+            <span>{{ 'ត្រឡប់ទៅទំព័រដើម' if session.get('lang') != 'en' else 'Back' }}</span>
+        </a>
 
-{% block content %}
-<main class="main-container">
-    <div class="card auth-wrapper">
-        <div class="card-header" style="justify-content: center; text-align: center;">
-            <h2 class="card-title">
-                <span>🔐</span>
-                <span>{{ 'ចូលប្រើប្រាស់ RiceCare AI' if session.get('lang') != 'en' else 'Sign In to RiceCare AI' }}</span>
-            </h2>
-        </div>
+        <!-- Left Panel: Minimal & Clean (Exact Match to Your Mockup) -->
+        <div class="clean-panel-left">
+            <div>
+                <div class="clean-brand-name">RiceCare AI</div>
+                <div class="clean-gold-bar"></div>
 
-        <form method="POST" action="{{ url_for('login') }}">
-            <div class="form-group">
-                <label for="identifier">
-                    {{ 'ឈ្មោះគណនី ឬ អ៊ីមែល' if session.get('lang') != 'en' else 'Username or Email' }}
-                </label>
-                <input type="text" id="identifier" name="identifier" class="form-control" placeholder="admin or farmer" required autofocus>
+                <h1 class="clean-hero-heading">
+                    Welcome to<br>RiceCare AI
+                </h1>
+
+                <p class="clean-hero-subtitle">
+                    {{ 'ការថែទាំដំណាំស្រូវកាន់តែឆ្លាតវៃ' if session.get('lang') != 'en' else 'Smarter care for your rice crops.' }}
+                </p>
             </div>
 
-            <div class="form-group">
-                <label for="password">
-                    {{ 'ពាក្យសម្ងាត់' if session.get('lang') != 'en' else 'Password' }}
-                </label>
-                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+            <!-- Seamless Rice Crop Illustration (No square box border) -->
+            <div class="clean-illustration-box">
+                <img src="{{ url_for('static', filename='images/rice_plant_clean.png') }}"
+                     alt="Rice Crop Illustration"
+                     class="clean-rice-img">
             </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
-                {{ 'ចូលគណនី' if session.get('lang') != 'en' else 'Log In' }}
-            </button>
-        </form>
-
-        <div style="margin-top: 20px; padding: 14px; background: var(--bg-card-muted); border-radius: var(--radius-sm); font-size: 0.85rem; color: var(--text-muted);">
-            <strong>💡 {{ 'គណនីសាកល្បង (Demo Accounts):' if session.get('lang') != 'en' else 'Demo Credentials:' }}</strong>
-            <ul style="margin: 6px 0 0 18px;">
-                <li>Admin: <code>admin</code> / <code>admin123</code></li>
-                <li>Farmer: <code>farmer</code> / <code>farmer123</code></li>
-            </ul>
         </div>
 
-        <div style="text-align: center; margin-top: 18px; font-size: 0.9rem;">
-            {{ 'មិនទាន់មានគណនី?' if session.get('lang') != 'en' else "Don't have an account?" }}
-            <a href="{{ url_for('register') }}" style="color: var(--primary); font-weight: 700;">
-                {{ 'ចុះឈ្មោះទីនេះ' if session.get('lang') != 'en' else 'Register here' }}
-            </a>
+        <!-- Right Panel: Form Card (Exact Match to Your Mockup) -->
+        <div class="clean-panel-right">
+            <div class="clean-form-card">
+                
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}" style="margin-bottom: 20px;">
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <h2 class="clean-card-title">RiceCare AI</h2>
+                <p class="clean-card-subtitle">
+                    {{ 'ចូលប្រើប្រាស់គណនីរបស់អ្នក' if session.get('lang') != 'en' else 'Log in to your account' }}
+                </p>
+
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div>
+                        <label class="clean-label" for="identifier">
+                            {{ 'អ៊ីមែល' if session.get('lang') != 'en' else 'Email address' }}
+                        </label>
+                        <input type="text"
+                               id="identifier"
+                               name="identifier"
+                               class="clean-input"
+                               placeholder="{{ 'បញ្ចូលអ៊ីមែល ឬ ឈ្មោះគណនី' if session.get('lang') != 'en' else 'Enter your email address' }}"
+                               required
+                               autofocus>
+                    </div>
+
+                    <div>
+                        <label class="clean-label" for="password">
+                            {{ 'ពាក្យសម្ងាត់' if session.get('lang') != 'en' else 'Password' }}
+                        </label>
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="clean-input"
+                               placeholder="{{ 'បញ្ចូលពាក្យសម្ងាត់' if session.get('lang') != 'en' else 'Enter your password' }}"
+                               required>
+                    </div>
+
+                    <a href="mailto:admin@ricecare.ai?subject=RiceCare%20AI%20Password%20Reset"
+                       id="forgotPasswordLink"
+                       class="clean-forgot-link">
+                        {{ 'ភ្លេចពាក្យសម្ងាត់?' if session.get('lang') != 'en' else 'forget password' }}
+                    </a>
+
+                    <button type="submit" class="clean-login-btn">
+                        {{ 'ចូលគណនី' if session.get('lang') != 'en' else 'Login' }}
+                    </button>
+                </form>
+
+                <div class="clean-demo-hint">
+                    💡 Demo: <code>farmer@ricecare.ai</code> / <code>farmer123</code> &bull; <code>admin</code> / <code>admin123</code>
+                </div>
+
+                <div class="clean-bottom-text">
+                    {{ 'មិនទាន់មានគណនី?' if session.get('lang') != 'en' else "Don't have an account?" }}
+                    <a href="{{ url_for('register') }}">
+                        {{ 'ចុះឈ្មោះទីនេះ' if session.get('lang') != 'en' else 'Sign up' }}
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
-</main>
-{% endblock %}
+
+</body>
+</html>

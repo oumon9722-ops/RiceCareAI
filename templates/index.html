@@ -1,33 +1,130 @@
 {% extends "base.html" %}
 
 {% block title %}
-{{ 'ពិនិត្យជំងឺស្រូវ | RiceCare AI' if session.get('lang') != 'en' else 'Rice Disease Diagnosis | RiceCare AI' }}
+{{ 'ផ្ទាំងគ្រប់គ្រង | RiceCare AI' if session.get('lang') != 'en' else 'Dashboard | RiceCare AI' }}
 {% endblock %}
 
 {% block content %}
-<!-- Hero Header -->
-<section class="hero">
-    <div class="hero-content">
-        <span class="hero-tag">
-            {{ 'បច្ចេកវិទ្យា AI សម្រាប់កសិកម្មកម្ពុជា' if session.get('lang') != 'en' else 'AI for Cambodian
-            Agriculture' }}
-        </span>
-        <h1 class="hero-title">
-            {{ 'ប្រព័ន្ធឆ្លាតវៃសម្គាល់ជំងឺស្រូវ' if session.get('lang') != 'en' else 'Rice Leaf Disease Identification'
-            }}
-        </h1>
-        <p class="hero-subtitle">
-            {{ 'ស្កេន ឬបង្ហោះរូបភាពស្លឹកស្រូវដើម្បីឱ្យ AI ជួយវិភាគរោគសញ្ញា ផ្តល់កម្រិតទំនុកចិត្ត
-            និងវិធានការការពារព្យាបាលទាន់ពេលវេលា។' if session.get('lang') != 'en' else 'Upload or snap a photo of a rice
-            leaf to detect diseases instantly with high accuracy, complete with treatment and prevention guidelines.' }}
-        </p>
+<!-- Dashboard Hero Banner (Matching Design Mockup) -->
+<section class="dashboard-hero-container">
+    <div class="dashboard-hero-card">
+        <div class="dashboard-hero-content">
+            <h1 class="dashboard-hero-title">
+                {% if session.get('lang') != 'en' %}
+                ស្រូវមានសុខភាពល្អ<br>អនាគតកាន់តែត្រចះត្រចង់
+                {% else %}
+                Healthy Rice,<br>Brighter Future
+                {% endif %}
+            </h1>
+            <p class="dashboard-hero-subtitle">
+                {% if session.get('lang') != 'en' %}
+                បច្ចេកវិទ្យា AI ជួយសម្គាល់ជំងឺស្រូវបានរហ័ស និងច្បាស់លាស់ ដើម្បីបង្កើនទិន្នផលកសិកម្ម
+                {% else %}
+                AI-powered rice leaf disease detection for better farming and higher yield
+                {% endif %}
+            </p>
+            <div>
+                <a href="#scanner" class="dashboard-hero-cta">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+                        <path d="M12 12v9" />
+                        <path d="m8 16 4-4 4 4" />
+                    </svg>
+                    <span>{{ 'ចាប់ផ្តើមពិនិត្យជំងឺ' if session.get('lang') != 'en' else 'Start Detection' }}</span>
+                </a>
+            </div>
+        </div>
     </div>
+</section>
+
+<!-- 4 Key Feature Cards (Matching Design Mockup) -->
+<section class="dashboard-features-grid">
+    <!-- Card 1: AI Detection -->
+    <a href="#scanner" class="dashboard-feature-card">
+        <div class="feature-icon-circle">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8V5a1 1 0 0 1 1-1h3" />
+                <path d="M20 8V5a1 1 0 0 0-1-1h-3" />
+                <path d="M4 16v3a1 1 0 0 0 1 1h3" />
+                <path d="M20 16v3a1 1 0 0 1-1 1h-3" />
+                <text x="12" y="14.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="7.5" font-weight="800"
+                    fill="#15803d" stroke="none" text-anchor="middle">AI</text>
+            </svg>
+        </div>
+        <h3 class="feature-card-title">
+            {{ 'ពិនិត្យតាម AI' if session.get('lang') != 'en' else 'AI Detection' }}
+        </h3>
+        <p class="feature-card-desc">
+            {{ 'សម្គាល់ជំងឺស្រូវពីរូបភាពភ្លាមៗ' if session.get('lang') != 'en' else 'Identify rice leaf disease from
+            image' }}
+        </p>
+    </a>
+
+    <!-- Card 2: Disease Info -->
+    <a href="{{ url_for('diseases_list') }}" class="dashboard-feature-card">
+        <div class="feature-icon-circle">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 20A7 7 0 0 1 8.8 6.1C14 5 15.5 4.5 17.5 2c1 2 2 4.2 2 8 0 5.5-4.5 10-9.5 10Z" />
+                <path d="M2 21c0-3 1.8-5.3 5-6" />
+                <circle cx="16.5" cy="8.5" r="3" fill="#15803d" stroke="none" />
+                <line x1="16.5" y1="7" x2="16.5" y2="8.6" stroke="#ffffff" stroke-width="1.1" />
+                <circle cx="16.5" cy="10.1" r="0.4" fill="#ffffff" stroke="none" />
+            </svg>
+        </div>
+        <h3 class="feature-card-title">
+            {{ 'ព័ត៌មានជំងឺ' if session.get('lang') != 'en' else 'Disease Info' }}
+        </h3>
+        <p class="feature-card-desc">
+            {{ 'ស្វែងយល់រោគសញ្ញា មូលហេតុ និងការព្យាបាល' if session.get('lang') != 'en' else 'Learn symptoms, causes and
+            treatments' }}
+        </p>
+    </a>
+
+    <!-- Card 3: History -->
+    <a href="{{ url_for('history') }}" class="dashboard-feature-card">
+        <div class="feature-icon-circle">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <polyline points="12 7 12 12 15 15" />
+            </svg>
+        </div>
+        <h3 class="feature-card-title">
+            {{ 'ប្រវត្តិពិនិត្យ' if session.get('lang') != 'en' else 'History' }}
+        </h3>
+        <p class="feature-card-desc">
+            {{ 'មើលកំណត់ត្រានៃការពិនិត្យកន្លងមក' if session.get('lang') != 'en' else 'View your detection records' }}
+        </p>
+    </a>
+
+    <!-- Card 4: Multi-Language -->
+    <a href="{{ url_for('switch_language', lang='km' if session.get('lang') == 'en' else 'en') }}"
+        class="dashboard-feature-card">
+        <div class="feature-icon-circle">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+        </div>
+        <h3 class="feature-card-title">
+            {{ 'ពហុភាសា' if session.get('lang') != 'en' else 'Multi-Language' }}
+        </h3>
+        <p class="feature-card-desc">
+            {{ 'គាំទ្រភាសាខ្មែរ និងអង់គ្លេស' if session.get('lang') != 'en' else 'Support Khmer & English' }}
+        </p>
+    </a>
 </section>
 
 <main class="main-container">
 
     <!-- Upload & Scanner Card -->
-    <div class="card">
+    <div class="card" id="scanner">
         <div class="card-header">
             <h2 class="card-title">
                 <span>📷</span>
@@ -103,10 +200,12 @@
             <div style="display: flex; gap: 8px;">
                 <!-- Audio Voice Narration -->
                 <button type="button" class="btn btn-outline btn-sm" id="ttsVoiceBtn"
-                        data-lang="{{ session.get('lang', 'km') }}"
-                        data-audio-file="{{ url_for('static', filename='audio/disease_' ~ result.disease.id ~ '.mp3') }}"
-                        data-text-km="{{ result.disease.name_km }}។ កម្រិតទំនុកចិត្ត {{ '%.1f'|format(result.confidence) }} ភាគរយ។ រោគសញ្ញា៖ {{ result.disease.symptoms_km[:160] | replace('\n', ' ') | replace('\"', '') | replace('\'', '') }}"
-                        data-text-en="Diagnosis: {{ result.disease.name_en }}. Confidence: {{ '%.1f'|format(result.confidence) }} percent. Symptoms: {{ result.disease.symptoms_en[:160] | replace('\n', ' ') | replace('\"', '') | replace('\'', '') }}">
+                    data-lang="{{ session.get('lang', 'km') }}"
+                    data-audio-file="{{ url_for('static', filename='audio/disease_' ~ result.disease.id ~ '.mp3') }}"
+                    data-text-km="{{ result.disease.name_km }}។ កម្រិតទំនុកចិត្ត {{ '%.1f'|format(result.confidence) }} ភាគរយ។ រោគសញ្ញា៖ {{ result.disease.symptoms_km[:160] | replace('\n', ' ') | replace('\"', '') | replace('
+                    \'', '' ) }}"
+                    data-text-en="Diagnosis: {{ result.disease.name_en }}. Confidence: {{ '%.1f'|format(result.confidence) }} percent. Symptoms: {{ result.disease.symptoms_en[:160] | replace('\n', ' ') | replace('\"', '') | replace('
+                    \'', '' ) }}">
                     🔊 {{ 'ស្តាប់សំឡេងពន្យល់' if session.get('lang') != 'en' else 'Listen to Diagnosis' }}
                 </button>
 
@@ -149,7 +248,7 @@
                     </div>
                     <div class="progress-track">
                         <div class="progress-bar {% if result.confidence >= 80 %}progress-high{% elif result.confidence >= 60 %}progress-medium{% else %}progress-low{% endif %}"
-                            style="width: {{ result.confidence }}%;"></div>
+                            data-confidence="{{ '%.2f'|format(result.confidence) }}"></div>
                     </div>
                 </div>
 
