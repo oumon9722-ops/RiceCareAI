@@ -508,7 +508,200 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -------------------------------------------------------------
-    // 7. Flash Alerts Auto-dismiss
+    // 7. History Workspace Filtering & Delete Confirmation
+    // -------------------------------------------------------------
+    const historyRows = Array.from(document.querySelectorAll(".history-row"));
+    const historyFilterTabs = document.querySelectorAll("#historyFilterTabs [data-filter-tab]");
+    const historySearchInput = document.getElementById("historySearchInput");
+    const historyClassFilter = document.getElementById("historyClassFilter");
+    const visibleRecordCount = document.getElementById("visibleRecordCount");
+    const historyTable = document.getElementById("historyTable");
+    const historyFilterEmpty = document.getElementById("historyFilterEmpty");
+    const resetHistoryBtn = document.getElementById("resetHistoryBtn");
+    const clearHistoryFiltersBtn = document.getElementById("clearHistoryFiltersBtn");
+
+    let activeHistoryTab = "all";
+
+    function applyHistoryFilters() {
+        if (!historyRows.length) return;
+        const query = (historySearchInput ? historySearchInput.value : "").trim().toLowerCase();
+        const selectedClass = historyClassFilter ? historyClassFilter.value : "all";
+        let shown = 0;
+
+        historyRows.forEach(row => {
+            const idStr = (row.getAttribute("data-id") || "").toLowerCase();
+            const classEn = (row.getAttribute("data-class-en") || "").toLowerCase();
+            const classKm = (row.getAttribute("data-class-km") || "").toLowerCase();
+            const conf = parseFloat(row.getAttribute("data-confidence") || "0");
+            const isHealthy = row.getAttribute("data-healthy") === "true";
+
+            let tabMatch = true;
+            if (activeHistoryTab === "healthy") tabMatch = isHealthy;
+            else if (activeHistoryTab === "diseased") tabMatch = !isHealthy;
+            else if (activeHistoryTab === "high_conf") tabMatch = conf >= 80;
+
+            const classMatch = selectedClass === "all" || classEn === selectedClass.toLowerCase();
+            const queryMatch = !query || idStr.includes(query) || classEn.includes(query) || classKm.includes(query);
+
+            const isVisible = tabMatch && classMatch && queryMatch;
+            row.style.display = isVisible ? "" : "none";
+            if (isVisible) shown++;
+        });
+
+        if (visibleRecordCount) {
+            const isKm = document.documentElement.getAttribute("lang") !== "en";
+            visibleRecordCount.textContent = `${shown} ${isKm ? "កំណត់ត្រា" : "Records"}`;
+        }
+        if (historyTable && historyFilterEmpty) {
+            historyTable.style.display = shown > 0 ? "" : "none";
+            historyFilterEmpty.style.display = shown > 0 ? "none" : "block";
+        }
+    }
+
+    function resetHistoryFilters() {
+        activeHistoryTab = "all";
+        historyFilterTabs.forEach(btn => {
+            btn.classList.toggle("active", btn.getAttribute("data-filter-tab") === "all");
+        });
+        if (historySearchInput) historySearchInput.value = "";
+        if (historyClassFilter) historyClassFilter.value = "all";
+        applyHistoryFilters();
+    }
+
+    historyFilterTabs.forEach(btn => {
+        btn.addEventListener("click", () => {
+            activeHistoryTab = btn.getAttribute("data-filter-tab") || "all";
+            historyFilterTabs.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            applyHistoryFilters();
+        });
+    });
+
+    if (historySearchInput) {
+        historySearchInput.addEventListener("input", applyHistoryFilters);
+        document.addEventListener("keydown", (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                historySearchInput.focus();
+            }
+        });
+    }
+    if (historyClassFilter) {
+        historyClassFilter.addEventListener("change", applyHistoryFilters);
+    }
+    if (resetHistoryBtn) {
+        resetHistoryBtn.addEventListener("click", resetHistoryFilters);
+    }
+    if (clearHistoryFiltersBtn) {
+        clearHistoryFiltersBtn.addEventListener("click", resetHistoryFilters);
+    }
+
+    document.querySelectorAll(".delete-history-form").forEach(form => {
+        form.addEventListener("submit", (e) => {
+            const isKm = document.documentElement.getAttribute("lang") !== "en";
+            const msg = isKm
+                ? "តើអ្នកប្រាកដថាចង់លុបកំណត់ត្រានេះមែនទេ?"
+                : "Are you sure you want to delete this scan record?";
+            if (!window.confirm(msg)) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    // -------------------------------------------------------------
+    // 8. Admin Dashboard Charts, Search, & Modals
+    // -------------------------------------------------------------
+    document.querySelectorAll("[data-bar-height]").forEach(el => {
+        const val = parseFloat(el.getAttribute("data-bar-height") || "0");
+        if (!isNaN(val)) {
+            setTimeout(() => {
+                el.style.height = Math.min(Math.max(val, 0), 100) + "%";
+            }, 120);
+        }
+    });
+
+    document.querySelectorAll("[data-bar-width]").forEach(el => {
+        const val = parseFloat(el.getAttribute("data-bar-width") || "0");
+        if (!isNaN(val)) {
+            setTimeout(() => {
+                el.style.width = Math.min(Math.max(val, 0), 100) + "%";
+            }, 140);
+        }
+    });
+
+    const adminQuickSearch = document.getElementById("adminQuickSearch");
+    const adminSearchRows = document.querySelectorAll(".admin-searchable-row");
+    if (adminQuickSearch && adminSearchRows.length) {
+        adminQuickSearch.addEventListener("input", () => {
+            const q = adminQuickSearch.value.trim().toLowerCase();
+            adminSearchRows.forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+            });
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                adminQuickSearch.focus();
+            }
+        });
+    }
+
+    const editDiseaseModal = document.getElementById("editDiseaseModal");
+    const closeDiseaseModalBtn = document.getElementById("closeDiseaseModalBtn");
+    const cancelDiseaseModalBtn = document.getElementById("cancelDiseaseModalBtn");
+
+    function closeDiseaseModal() {
+        if (editDiseaseModal) editDiseaseModal.classList.remove("open");
+    }
+
+    document.querySelectorAll(".edit-disease-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (!editDiseaseModal) return;
+            document.getElementById("modalDiseaseId").value = btn.getAttribute("data-id") || "";
+            document.getElementById("modalNameEn").value = btn.getAttribute("data-name-en") || "";
+            document.getElementById("modalNameKm").value = btn.getAttribute("data-name-km") || "";
+            document.getElementById("modalSymptomsEn").value = btn.getAttribute("data-symptoms-en") || "";
+            document.getElementById("modalSymptomsKm").value = btn.getAttribute("data-symptoms-km") || "";
+            document.getElementById("modalPreventionEn").value = btn.getAttribute("data-prevention-en") || "";
+            document.getElementById("modalPreventionKm").value = btn.getAttribute("data-prevention-km") || "";
+            editDiseaseModal.classList.add("open");
+        });
+    });
+
+    if (closeDiseaseModalBtn) closeDiseaseModalBtn.addEventListener("click", closeDiseaseModal);
+    if (cancelDiseaseModalBtn) cancelDiseaseModalBtn.addEventListener("click", closeDiseaseModal);
+    if (editDiseaseModal) {
+        editDiseaseModal.addEventListener("click", (e) => {
+            if (e.target === editDiseaseModal) closeDiseaseModal();
+        });
+    }
+
+    document.querySelectorAll(".delete-user-form").forEach(form => {
+        form.addEventListener("submit", (e) => {
+            const isKm = document.documentElement.getAttribute("lang") !== "en";
+            const msg = isKm
+                ? "តើអ្នកប្រាកដថាចង់លុបគណនីអ្នកប្រើប្រាស់នេះមែនទេ?"
+                : "Are you sure you want to delete this user account?";
+            if (!window.confirm(msg)) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    const adminLangCards = document.querySelectorAll("#adminLangGrid .admin-lang-card");
+    adminLangCards.forEach(card => {
+        const radio = card.querySelector("input[type='radio']");
+        if (radio) {
+            radio.addEventListener("change", () => {
+                adminLangCards.forEach(c => c.classList.remove("selected"));
+                if (radio.checked) card.classList.add("selected");
+            });
+        }
+    });
+
+    // -------------------------------------------------------------
+    // 9. Flash Alerts Auto-dismiss
     // -------------------------------------------------------------
     const alerts = document.querySelectorAll(".alert");
     alerts.forEach(alert => {

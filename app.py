@@ -1,6 +1,7 @@
 import os
 import json
 import uuid
+from functools import wraps
 from pathlib import Path
 import numpy as np
 from PIL import Image, UnidentifiedImageError
@@ -388,6 +389,8 @@ def login():
                 session["theme"] = settings["theme"]
 
             flash(f"សូមស្វាគមន៍មកវិញ, {user['username']}!", "success")
+            if user["role"] == "admin":
+                return redirect(url_for("admin_dashboard"))
             return redirect(url_for("index"))
         else:
             flash("ឈ្មោះគណនី ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវឡើយ។", "danger")
@@ -423,7 +426,299 @@ def upload_audio(disease_id):
 
 
 # ==========================================
-# 7. REST API ENDPOINT (For Mobile or AJAX)
+# 7. ADMIN DASHBOARD CONSOLE
+# ==========================================
+def admin_required(view_func):
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        if not session.get("user_id"):
+            flash(
+                "សូមចូលគណនី Admin ជាមុនសិន។"
+                if session.get("lang") != "en"
+                else "Please log in with an administrator account.",
+                "warning",
+            )
+            return redirect(url_for("login"))
+        if session.get("role") != "admin":
+            flash(
+                "អ្នកមិនមានសិទ្ធិចូលប្រើផ្ទាំងគ្រប់គ្រង Admin ឡើយ។"
+                if session.get("lang") != "en"
+                else "Administrator privileges are required to access this page.",
+                "danger",
+            )
+            return redirect(url_for("index"))
+        return view_func(*args, **kwargs)
+    return wrapped
+
+
+@app.route("/admin")
+@admin_required
+def admin_dashboard():
+    stats = db.get_admin_dashboard_stats()
+    return render_template("admin_dashboard.html", active_tab="overview", stats=stats)
+
+
+@app.route("/admin/diseases", methods=["GET", "POST"])
+@admin_required
+def admin_diseases():
+    if request.method == "POST":
+        disease_id = request.form.get("disease_id", type=int)
+        name_en = request.form.get("name_en", "").strip()
+        name_km = request.form.get("name_km", "").strip()
+        symptoms_en = request.form.get("symptoms_en", "").strip()
+        symptoms_km = request.form.get("symptoms_km", "").strip()
+        prevention_en = request.form.get("prevention_en", "").strip()
+        prevention_km = request.form.get("prevention_km", "").strip()
+
+        if disease_id and name_en and name_km:
+            db.update_disease(
+                disease_id, name_en, name_km,
+                symptoms_en, symptoms_km, prevention_en, prevention_km
+            )
+            flash(
+                "បានកែប្រែព័ត៌មានជំងឺដោយជោគជ័យ!"
+                if session.get("lang") != "en"
+                else "Disease information updated successfully!",
+                "success",
+            )
+        else:
+            flash(
+                "សូមបំពេញឈ្មោះជំងឺឱ្យបានត្រឹមត្រូវ។"
+                if session.get("lang") != "en"
+                else "Please provide valid disease names.",
+                "warning",
+            )
+        return redirect(url_for("admin_diseases"))
+
+    stats = db.get_admin_dashboard_stats()
+    diseases = db.get_all_diseases()
+    return render_template(
+        "admin_dashboard.html",
+        active_tab="diseases",
+        stats=stats,
+        diseases=diseases,
+    )
+
+
+@app.route("/admin/users", methods=["GET", "POST"])
+@admin_required
+def admin_users():
+    if request.method == "POST":
+        action = request.form.get("action")
+        current_uid = session.get("user_id")
+
+        if action == "create":
+            username = request.form.get("username", "").strip()
+            email = request.form.get("email", "").strip()
+            password = request.form.get("password", "")
+            role = request.form.get("role", "user")
+            if role not in ("user", "admin"):
+                role = "user"
+
+            if len(username) < 3 or "@" not in email or len(password) < 6:
+                flash(
+                    "សូមបញ្ចូលឈ្មោះ អ៊ីមែល និងពាក្យសម្ងាត់ (យ៉ាងតិច ៦ តួ) ឱ្យបានត្រឹមត្រូវ។"
+                    if session.get("lang") != "en"
+                    else "Invalid username, email, or password (min 6 chars).",
+                    "warning",
+                )
+            elif db.get_user_by_username(username) or db.get_user_by_email(email):
+                flash(
+                    "ឈ្មោះគណនី ឬអ៊ីមែលនេះមានរួចហើយ។"
+                    if session.get("lang") != "en"
+                    else "Username or email already exists.",
+                    "danger",
+                )
+            else:
+                db.create_user(username, email, password, role=role)
+                flash(
+                    f"បានបង្កើតគណនី {username} ដោយជោគជ័យ!"
+                    if session.get("lang") != "en"
+                    else f"User {username} created successfully!",
+                    "success",
+                )
+
+        elif action == "toggle_role":
+            target_id = request.form.get("user_id", type=int)
+            new_role = request.form.get("role", "user")
+            if target_id == current_uid:
+                flash(
+                    "មិនអាចផ្លាស់ប្តូរតួនាទីគណនីខ្លួនឯងបានទេ។"
+                    if session.get("lang") != "en"
+                    else "You cannot change your own role.",
+                    "warning",
+                )
+            elif target_id and db.update_user_role(target_id, new_role):
+                flash(
+                    "បានកែប្រែតួនាទីអ្នកប្រើប្រាស់ដោយជោគជ័យ។"
+                    if session.get("lang") != "en"
+                    else "User role updated.",
+                    "success",
+                )
+
+        elif action == "delete":
+            target_id = request.form.get("user_id", type=int)
+            if target_id == current_uid:
+                flash(
+                    "មិនអាចលុបគណនីដែលកំពុងប្រើប្រាស់បានទេ។"
+                    if session.get("lang") != "en"
+                    else "You cannot delete your active admin account.",
+                    "warning",
+                )
+            elif target_id and db.delete_user(target_id):
+                flash(
+                    "បានលុបគណនីអ្នកប្រើប្រាស់ដោយជោគជ័យ។"
+                    if session.get("lang") != "en"
+                    else "User deleted.",
+                    "success",
+                )
+
+        return redirect(url_for("admin_users"))
+
+    stats = db.get_admin_dashboard_stats()
+    users = db.get_all_users_with_counts()
+    return render_template(
+        "admin_dashboard.html",
+        active_tab="users",
+        stats=stats,
+        users=users,
+    )
+
+
+@app.route("/admin/history")
+@admin_required
+def admin_history():
+    stats = db.get_admin_dashboard_stats()
+    detections = db.get_detections(limit=150)
+    return render_template(
+        "admin_dashboard.html",
+        active_tab="history",
+        stats=stats,
+        detections=detections,
+    )
+
+
+@app.route("/admin/settings", methods=["GET", "POST"])
+@admin_required
+def admin_settings():
+    user_id = session.get("user_id")
+
+    if request.method == "POST":
+        form_type = request.form.get("form_type", "preferences")
+
+        if form_type == "profile":
+            new_username = request.form.get("username", "").strip()
+            new_email = request.form.get("email", "").strip()
+            new_password = request.form.get("new_password", "")
+
+            if len(new_username) < 3 or "@" not in new_email:
+                flash(
+                    "សូមបញ្ចូលឈ្មោះគណនី និងអ៊ីមែលឱ្យបានត្រឹមត្រូវ។"
+                    if session.get("lang") != "en"
+                    else "Please enter a valid username (min 3 chars) and email.",
+                    "warning",
+                )
+            elif new_password and len(new_password) < 6:
+                flash(
+                    "ពាក្យសម្ងាត់ថ្មីត្រូវមានយ៉ាងតិច ៦ តួ។"
+                    if session.get("lang") != "en"
+                    else "New password must be at least 6 characters.",
+                    "warning",
+                )
+            else:
+                ok, reason = db.update_user_profile(
+                    user_id, new_username, new_email, new_password or None
+                )
+                if ok:
+                    session["username"] = new_username.lower()
+                    flash(
+                        "បានកែប្រែព័ត៌មានគណនី Admin ដោយជោគជ័យ!"
+                        if session.get("lang") != "en"
+                        else "Admin profile updated successfully!",
+                        "success",
+                    )
+                else:
+                    flash(
+                        "ឈ្មោះគណនី ឬអ៊ីមែលនេះមានអ្នកប្រើប្រាស់រួចហើយ។"
+                        if session.get("lang") != "en"
+                        else "Username or email is already taken by another account.",
+                        "danger",
+                    )
+
+        elif form_type == "evaluation":
+            model_name = request.form.get("model_name", "").strip()
+            try:
+                accuracy = float(request.form.get("accuracy", 0))
+                precision = float(request.form.get("precision", 0))
+                recall = float(request.form.get("recall", 0))
+                f1_score = float(request.form.get("f1_score", 0))
+            except ValueError:
+                accuracy = precision = recall = f1_score = -1
+
+            # Accept either 0..1 decimals or 0..100 percentages cleanly
+            if accuracy > 1:
+                accuracy /= 100.0
+            if precision > 1:
+                precision /= 100.0
+            if recall > 1:
+                recall /= 100.0
+            if f1_score > 1:
+                f1_score /= 100.0
+
+            if not model_name or not (0 <= accuracy <= 1 and 0 <= precision <= 1 and 0 <= recall <= 1 and 0 <= f1_score <= 1):
+                flash(
+                    "សូមបញ្ចូលឈ្មោះម៉ូដែល និងពិន្ទុវាយតម្លៃឱ្យបានត្រឹមត្រូវ។"
+                    if session.get("lang") != "en"
+                    else "Please provide a valid model name and evaluation metrics.",
+                    "warning",
+                )
+            else:
+                db.add_evaluation(model_name, accuracy, precision, recall, f1_score)
+                flash(
+                    "បានបន្ថែមកំណត់ត្រាវាយតម្លៃម៉ូដែល AI ដោយជោគជ័យ!"
+                    if session.get("lang") != "en"
+                    else "Model evaluation benchmark recorded!",
+                    "success",
+                )
+
+        else:
+            new_lang = request.form.get("language", "km")
+            new_theme = request.form.get("theme", "light")
+            new_voice = 1 if request.form.get("voice_enabled") else 0
+
+            session["lang"] = new_lang
+            session["theme"] = new_theme
+            db.update_user_settings(
+                user_id=user_id,
+                language=new_lang,
+                theme=new_theme,
+                voice_enabled=new_voice,
+            )
+            flash(
+                "បានរក្សាទុកការកំណត់ Admin ដោយជោគជ័យ!"
+                if new_lang != "en"
+                else "Admin preferences saved successfully!",
+                "success",
+            )
+
+        return redirect(url_for("admin_settings"))
+
+    stats = db.get_admin_dashboard_stats()
+    admin_user = db.get_user_by_id(user_id)
+    user_settings = db.get_user_settings(user_id)
+    evaluations = db.get_evaluations()
+    return render_template(
+        "admin_dashboard.html",
+        active_tab="settings",
+        stats=stats,
+        admin_user=admin_user,
+        admin_settings=user_settings,
+        evaluations=evaluations,
+    )
+
+
+# ==========================================
+# 8. REST API ENDPOINT (For Mobile or AJAX)
 # ==========================================
 @app.route("/api/predict", methods=["POST"])
 def api_predict():

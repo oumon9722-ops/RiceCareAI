@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from datetime import datetime
+from datetime import datetime, date, timedelta
 from pathlib import Path
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -442,3 +442,198 @@ def add_evaluation(model_name, accuracy, precision, recall, f1_score):
         """, (model_name, accuracy, precision, recall, f1_score))
         conn.commit()
         return cursor.lastrowid
+
+
+# ==========================================
+# ADMIN ANALYTICS & MANAGEMENT FUNCTIONS
+# ==========================================
+def get_admin_dashboard_stats():
+    """Computes live KPI metrics, 7-day activity chart, and disease insights for Admin Console."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT COUNT(*) as total FROM detection_history;")
+        total_scans = cursor.fetchone()["total"]
+
+        cursor.execute("""
+            SELECT COUNT(*) as total
+            FROM detection_history h
+            JOIN diseases d ON h.disease_id = d.id
+            WHERE LOWER(d.name_en) LIKE '%healthy%';
+        """)
+        healthy_scans = cursor.fetchone()["total"]
+        diseased_scans = max(0, total_scans - healthy_scans)
+        diseased_pct = round((diseased_scans / total_scans * 100), 1) if total_scans > 0 else 0.0
+
+        cursor.execute("SELECT COUNT(*) as total FROM users;")
+        total_users = cursor.fetchone()["total"]
+
+        cursor.execute("""
+            SELECT accuracy FROM model_evaluations
+            ORDER BY evaluated_at DESC, id DESC LIMIT 1;
+        """)
+        eval_row = cursor.fetchone()
+        model_accuracy = round(float(eval_row["accuracy"]) * 100, 1) if eval_row else 98.5
+
+        # Disease insights (non-healthy classes)
+        cursor.execute("""
+            SELECT d.id, d.name_en, d.name_km, COUNT(h.id) as count
+            FROM diseases d
+            LEFT JOIN detection_history h ON d.id = h.disease_id
+            WHERE LOWER(d.name_en) NOT LIKE '%healthy%'
+            GROUP BY d.id
+            ORDER BY count DESC, d.id ASC;
+        """)
+        raw_insights = cursor.fetchall()
+        max_insight = max((r["count"] for r in raw_insights), default=0)
+        disease_insights = []
+        for r in raw_insights:
+            cnt = r["count"]
+            bar_pct = round((cnt / max_insight * 100), 1) if max_insight > 0 else 0
+            disease_insights.append({
+                "id": r["id"],
+                "name_en": r["name_en"],
+                "name_km": r["name_km"],
+                "count": cnt,
+                "bar_pct": bar_pct,
+            })
+
+        # 7-day daily activity breakdown
+        today = date.today()
+        start_day = today - timedelta(days=6)
+        cursor.execute("""
+            SELECT DATE(h.created_at) as scan_date,
+                   SUM(CASE WHEN LOWER(d.name_en) LIKE '%healthy%' THEN 1 ELSE 0 END) as healthy_cnt,
+                   SUM(CASE WHEN LOWER(d.name_en) NOT LIKE '%healthy%' THEN 1 ELSE 0 END) as diseased_cnt
+            FROM detection_history h
+            JOIN diseases d ON h.disease_id = d.id
+            WHERE DATE(h.created_at) >= ?
+            GROUP BY DATE(h.created_at);
+        """, (start_day.isoformat(),))
+        day_map = {
+            row["scan_date"]: {
+                "healthy": row["healthy_cnt"] or 0,
+                "diseased": row["diseased_cnt"] or 0,
+            }
+            for row in cursor.fetchall()
+        }
+
+        daily_raw = []
+        for i in range(6, -1, -1):
+            d = today - timedelta(days=i)
+            key = d.isoformat()
+            counts = day_map.get(key, {"healthy": 0, "diseased": 0})
+            total_day = counts["healthy"] + counts["diseased"]
+            daily_raw.append({
+                "day_label": d.strftime("%a"),
+                "date_str": key,
+                "healthy_count": counts["healthy"],
+                "diseased_count": counts["diseased"],
+                "total_count": total_day,
+            })
+
+        max_daily = max((item["total_count"] for item in daily_raw), default=0)
+        scale_base = max(max_daily, 1)
+        daily_activity = []
+        for item in daily_raw:
+            daily_activity.append({
+                **item,
+                "healthy_pct": round(item["healthy_count"] / scale_base * 100, 1) if max_daily > 0 else 0,
+                "diseased_pct": round(item["diseased_count"] / scale_base * 100, 1) if max_daily > 0 else 0,
+            })
+
+        date_range_label = f"{start_day.strftime('%b %d')} – {today.strftime('%b %d, %Y')}"
+
+    return {
+        "total_scans": total_scans,
+        "healthy_scans": healthy_scans,
+        "diseased_scans": diseased_scans,
+        "diseased_pct": diseased_pct,
+        "total_users": total_users,
+        "model_accuracy": model_accuracy,
+        "disease_insights": disease_insights,
+        "daily_activity": daily_activity,
+        "date_range_label": date_range_label,
+        "recent_diagnoses": get_detections(limit=8),
+    }
+
+
+def update_disease(disease_id, name_en, name_km, symptoms_en, symptoms_km, prevention_en, prevention_km):
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            UPDATE diseases
+            SET name_en = ?, name_km = ?, symptoms_en = ?, symptoms_km = ?,
+                prevention_en = ?, prevention_km = ?
+            WHERE id = ?;
+        """, (
+            name_en.strip(),
+            name_km.strip(),
+            symptoms_en.strip(),
+            symptoms_km.strip(),
+            prevention_en.strip(),
+            prevention_km.strip(),
+            disease_id,
+        ))
+        conn.commit()
+        return cursor.rowcount > 0
+
+
+def get_all_users_with_counts():
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT u.id, u.username, u.email, u.role, u.created_at,
+                   COUNT(h.id) as scan_count
+            FROM users u
+            LEFT JOIN detection_history h ON u.id = h.user_id
+            GROUP BY u.id
+            ORDER BY u.id ASC;
+        """)
+        return cursor.fetchall()
+
+
+def update_user_role(user_id, role):
+    if role not in ("user", "admin"):
+        return False
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE users SET role = ? WHERE id = ?;", (role, user_id))
+        conn.commit()
+        return cursor.rowcount > 0
+
+
+def delete_user(user_id):
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM users WHERE id = ?;", (user_id,))
+        conn.commit()
+        return cursor.rowcount > 0
+
+
+def update_user_profile(user_id, username, email, new_password=None):
+    """Updates username, email, and optionally password for an account."""
+    clean_user = username.strip().lower()
+    clean_email = email.strip().lower()
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id FROM users WHERE (username = ? OR email = ?) AND id != ?;",
+            (clean_user, clean_email, user_id),
+        )
+        if cursor.fetchone():
+            return False, "duplicate"
+
+        if new_password:
+            hashed = generate_password_hash(new_password)
+            cursor.execute(
+                "UPDATE users SET username = ?, email = ?, password = ? WHERE id = ?;",
+                (clean_user, clean_email, hashed, user_id),
+            )
+        else:
+            cursor.execute(
+                "UPDATE users SET username = ?, email = ? WHERE id = ?;",
+                (clean_user, clean_email, user_id),
+            )
+        conn.commit()
+        return True, "ok"

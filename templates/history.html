@@ -5,123 +5,321 @@
 {% endblock %}
 
 {% block content %}
-<section class="hero">
-    <div class="hero-content">
-        <h1 class="hero-title">
-            <span>📜</span>
-            <span>{{ 'ប្រវត្តិ និងកំណត់ត្រាពិនិត្យស្លឹកស្រូវ' if session.get('lang') != 'en' else 'Leaf Diagnosis History' }}</span>
-        </h1>
-        <p class="hero-subtitle">
-            {{ 'តាមដាន និងគ្រប់គ្រងរាល់លទ្ធផលដែលបានស្កេនពិនិត្យកន្លងមក' if session.get('lang') != 'en' else 'Review, inspect, or manage previously diagnosed rice leaf scans.' }}
-        </p>
-    </div>
-</section>
+<main class="workspace-page">
+    <div class="workspace-grid">
 
-<main class="main-container">
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title">
-                <span>📁</span>
-                <span>
-                    {% if session.get('role') == 'admin' %}
-                        {{ 'កំណត់ត្រាទាំងអស់ក្នុងប្រព័ន្ធ (គ្រប់គ្រងដោយ Admin)' if session.get('lang') != 'en' else 'All System Scans (Admin View)' }}
-                    {% elif session.get('user_id') %}
-                        {{ 'កំណត់ត្រារបស់ខ្ញុំ' if session.get('lang') != 'en' else 'My Scans' }}
-                    {% else %}
-                        {{ 'កំណត់ត្រាស្កេនថ្មីៗ (គណនីភ្ញៀវ)' if session.get('lang') != 'en' else 'Recent Guest Scans' }}
-                    {% endif %}
-                </span>
-            </h2>
-
-            <span class="diagnosis-badge">
-                {{ detections|length }} {{ 'កំណត់ត្រា' if session.get('lang') != 'en' else 'Records' }}
-            </span>
-        </div>
-
-        {% if not session.get('user_id') %}
-        <div style="background: var(--info-light); border: 1px solid #93c5fd; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 0.9rem; color: #1e3a8a; margin-bottom: 20px;">
-            💡 <strong>{{ 'ព័ត៌មាន៖' if session.get('lang') != 'en' else 'Notice:' }}</strong>
-            {{ 'អ្នកកំពុងមើលជាភ្ញៀវ។ ដើម្បីរក្សាទុកប្រវត្តិស្កេនផ្ទាល់ខ្លួនជាអចិន្ត្រៃយ៍ សូម' if session.get('lang') != 'en' else 'You are viewing as guest. To save your scans permanently to your account, please' }}
-            <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 700;">{{ 'ចូលគណនី' if session.get('lang') != 'en' else 'Login' }}</a>
-            {{ 'ឬ' if session.get('lang') != 'en' else 'or' }}
-            <a href="{{ url_for('register') }}" style="color: var(--primary); font-weight: 700;">{{ 'ចុះឈ្មោះ' if session.get('lang') != 'en' else 'Sign Up' }}</a>។
-        </div>
-        {% endif %}
-
-        {% if detections %}
-        <div class="table-responsive">
-            <table class="custom-table">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>{{ 'រូបភាព' if session.get('lang') != 'en' else 'Image' }}</th>
-                        <th>{{ 'ជំងឺដែលបានរកឃើញ' if session.get('lang') != 'en' else 'Detected Class' }}</th>
-                        <th>{{ 'កម្រិតទំនុកចិត្ត' if session.get('lang') != 'en' else 'Confidence' }}</th>
-                        {% if session.get('role') == 'admin' %}
-                        <th>{{ 'អ្នកប្រើប្រាស់' if session.get('lang') != 'en' else 'User' }}</th>
-                        {% endif %}
-                        <th>{{ 'កាលបរិច្ឆេទ' if session.get('lang') != 'en' else 'Date & Time' }}</th>
-                        <th style="text-align: right;">{{ 'សកម្មភាព' if session.get('lang') != 'en' else 'Actions' }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for h in detections %}
-                    <tr>
-                        <td><strong>{{ h.id }}</strong></td>
-                        <td>
-                            <img src="{{ url_for('static', filename=h.image_path) }}" alt="Leaf" class="table-thumb">
-                        </td>
-                        <td>
-                            <strong>{{ h.name_km if session.get('lang') != 'en' else h.name_en }}</strong>
-                            <div style="font-size: 0.8rem; color: var(--text-light);">{{ h.name_en }}</div>
-                        </td>
-                        <td>
-                            <span class="diagnosis-badge" style="{% if h.confidence >= 80 %}background:#dcfce7; color:#15803d;{% elif h.confidence >= 60 %}background:#fef3c7; color:#b45309;{% else %}background:#fee2e2; color:#b91c1c;{% endif %}">
-                                {{ "%.1f"|format(h.confidence) }}%
-                            </span>
-                        </td>
-                        {% if session.get('role') == 'admin' %}
-                        <td>
-                            <span style="font-size: 0.85rem; color: var(--text-muted);">
-                                {{ h.username or 'Guest' }}
-                            </span>
-                        </td>
-                        {% endif %}
-                        <td style="font-size: 0.85rem; color: var(--text-muted);">
-                            {{ h.created_at }}
-                        </td>
-                        <td style="text-align: right;">
-                            <div style="display: inline-flex; gap: 6px;">
-                                <a href="{{ url_for('history_detail', detection_id=h.id) }}" class="btn btn-secondary btn-sm" title="View details">
-                                    👁️
-                                </a>
-                                {% if session.get('user_id') or session.get('role') == 'admin' %}
-                                <form method="POST" action="{{ url_for('delete_history_item', detection_id=h.id) }}" style="display: inline;" onsubmit="return confirm('{{ 'តើអ្នកប្រាកដថាចង់លុបកំណត់ត្រានេះមែនទេ?' if session.get('lang') != 'en' else 'Are you sure you want to delete this scan record?' }}')">
-                                    <button type="submit" class="btn btn-danger btn-sm" title="Delete record">
-                                        🗑️
-                                    </button>
-                                </form>
-                                {% endif %}
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% else %}
-        <div style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
-            <div style="font-size: 3rem; margin-bottom: 10px;">🍃</div>
-            <p style="font-size: 1.1rem; font-weight: 600;">
-                {{ 'មិនទាន់មានកំណត់ត្រាស្កេននៅឡើយទេ។' if session.get('lang') != 'en' else 'No scan records found yet.' }}
+        <!-- LEFT SIDEBAR COLUMN (Matches Workspace Mockup) -->
+        <aside class="workspace-sidebar-col">
+            <div class="workspace-eyebrow">
+                {{ 'កន្លែងការងាររបស់អ្នក' if session.get('lang') != 'en' else 'YOUR WORKSPACE' }}
+            </div>
+            <h1 class="workspace-page-title">
+                {{ 'ប្រវត្តិពិនិត្យ' if session.get('lang') != 'en' else 'History' }}
+            </h1>
+            <p class="workspace-page-desc">
+                {{ 'តាមដាន និងគ្រប់គ្រងប្រវត្តិស្កេនស្លឹកស្រូវរបស់អ្នក។' if session.get('lang') != 'en' else 'Make RiceCare AI records easy to review.' }}
             </p>
-            <div style="margin-top: 15px;">
-                <a href="{{ url_for('index') }}" class="btn btn-primary">
-                    🔍 {{ 'ចាប់ផ្តើមស្កេនស្លឹកស្រូវឥឡូវនេះ' if session.get('lang') != 'en' else 'Diagnose Your First Leaf' }}
+
+            <!-- Navigation & Quick Filters Card -->
+            <div class="workspace-nav-card">
+                <div class="workspace-nav-list" id="historyFilterTabs">
+                    <button type="button" class="workspace-nav-btn active" data-filter-tab="all">
+                        <span class="workspace-nav-left">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span>{{ 'កំណត់ត្រាទាំងអស់' if session.get('lang') != 'en' else 'All scans' }}</span>
+                        </span>
+                        <span class="workspace-nav-chevron">›</span>
+                    </button>
+
+                    <button type="button" class="workspace-nav-btn" data-filter-tab="healthy">
+                        <span class="workspace-nav-left">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                                <path d="M2 21c0-3 1.85-5.36 5.08-6"></path>
+                            </svg>
+                            <span>{{ 'ស្លឹកស្រូវមានសុខភាពល្អ' if session.get('lang') != 'en' else 'Healthy leaves' }}</span>
+                        </span>
+                        <span class="workspace-nav-chevron">›</span>
+                    </button>
+
+                    <button type="button" class="workspace-nav-btn" data-filter-tab="diseased">
+                        <span class="workspace-nav-left">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                            <span>{{ 'ស្លឹកស្រូវមានជំងឺ' if session.get('lang') != 'en' else 'Diseased leaves' }}</span>
+                        </span>
+                        <span class="workspace-nav-chevron">›</span>
+                    </button>
+
+                    <button type="button" class="workspace-nav-btn" data-filter-tab="high_conf">
+                        <span class="workspace-nav-left">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            <span>{{ 'ទំនុកចិត្តខ្ពស់ (80%+)' if session.get('lang') != 'en' else 'High confidence (80%+)' }}</span>
+                        </span>
+                        <span class="workspace-nav-chevron">›</span>
+                    </button>
+                </div>
+
+                <div class="workspace-nav-divider"></div>
+
+                <div class="workspace-nav-list">
+                    <a href="{{ url_for('index') }}#scanner" class="workspace-nav-btn">
+                        <span class="workspace-nav-left">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="16"></line>
+                                <line x1="8" y1="12" x2="16" y2="12"></line>
+                            </svg>
+                            <span>{{ 'ពិនិត្យស្លឹកស្រូវថ្មី' if session.get('lang') != 'en' else 'New leaf scan' }}</span>
+                        </span>
+                    </a>
+
+                    <a href="{{ url_for('diseases_list') }}" class="workspace-nav-btn">
+                        <span class="workspace-nav-left">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                            <span>{{ 'បណ្ណាល័យជំងឺស្រូវ' if session.get('lang') != 'en' else 'Disease encyclopedia' }}</span>
+                        </span>
+                    </a>
+
+                    {% if session.get('user_id') %}
+                    <a href="{{ url_for('logout') }}" class="workspace-nav-btn danger-link">
+                        <span class="workspace-nav-left">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            <span>{{ 'ចាកចេញ' if session.get('lang') != 'en' else 'Sign out' }}</span>
+                        </span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Help Box (Matches "Here to help you grow." in Mockup) -->
+            <div class="workspace-help-box">
+                <h4>{{ 'ជំនួយសម្រាប់ដំណាំអ្នក' if session.get('lang') != 'en' else 'Here to help you grow.' }}</h4>
+                <p>
+                    {{ 'ត្រូវការជំនួយជាមួយ RiceCare AI មែនទេ? ស្វែងរកការណែនាំអំពីរោគសញ្ញា និងវិធីការពារជំងឺ។' if session.get('lang') != 'en' else 'Need a hand with RiceCare AI? Find answers and treatment guides in our encyclopedia.' }}
+                </p>
+                <a href="{{ url_for('diseases_list') }}" class="workspace-help-link">
+                    <span>{{ 'មើលបណ្ណាល័យជំងឺ' if session.get('lang') != 'en' else 'Visit disease guide' }}</span>
+                    <span>↗</span>
                 </a>
             </div>
-        </div>
-        {% endif %}
+
+            <!-- Subtle Workspace Brand Note -->
+            <div class="workspace-brand-caption">
+                <strong>RiceCare AI</strong>
+                <span>{{ 'ថែទាំដំណាំស្រូវដោយទំនុកចិត្ត។' if session.get('lang') != 'en' else 'Cultivate with confidence.' }}</span>
+            </div>
+        </aside>
+
+        <!-- RIGHT MAIN CONTENT COLUMN -->
+        <section class="workspace-main-col">
+            <div class="workspace-main-header">
+                <h2>{{ 'កំណត់ត្រាការពិនិត្យជំងឺ' if session.get('lang') != 'en' else 'Diagnosis records' }}</h2>
+                <p>
+                    {{ 'ពិនិត្យមើលរូបភាព កម្រិតទំនុកចិត្ត និងកាលបរិច្ឆេទនៃការស្កេនស្លឹកស្រូវរបស់អ្នក។' if session.get('lang') != 'en' else 'Inspect your rice leaf scan records and manage saved results.' }}
+                </p>
+            </div>
+
+            <!-- Card 1: Scan Overview & Search Filter Card -->
+            <div class="workspace-card">
+                <div class="workspace-card-top">
+                    <div>
+                        <h3 class="workspace-card-title">
+                            {{ 'ទិដ្ឋភាពទូទៅ និងស្វែងរក' if session.get('lang') != 'en' else 'Scan overview & filters' }}
+                        </h3>
+                        <p class="workspace-card-subtitle">
+                            {{ 'ស្វែងរកតាមឈ្មោះជំងឺ ឬជ្រើសរើសប្រភេទជំងឺដើម្បីត្រងទិន្នន័យ។' if session.get('lang') != 'en' else 'Filter your saved detection history by keyword or disease class.' }}
+                        </p>
+                    </div>
+                    <span class="workspace-pill-badge">
+                        {% if session.get('role') == 'admin' %}
+                            {{ 'គណនី Admin' if session.get('lang') != 'en' else 'Admin account' }}
+                        {% elif session.get('user_id') %}
+                            {{ 'គណនីផ្ទាល់ខ្លួន' if session.get('lang') != 'en' else 'Personal account' }}
+                        {% else %}
+                            {{ 'គណនីភ្ញៀវ' if session.get('lang') != 'en' else 'Guest session' }}
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="workspace-filter-grid">
+                    <div class="workspace-field">
+                        <label for="historySearchInput">
+                            {{ 'ស្វែងរកតាមជំងឺ ឬលេខសម្គាល់' if session.get('lang') != 'en' else 'Search disease or scan ID' }}
+                        </label>
+                        <input type="text" id="historySearchInput" class="workspace-input"
+                            placeholder="{{ 'វាយបញ្ចូលឈ្មោះជំងឺ ឬលេខ...' if session.get('lang') != 'en' else 'Enter disease name or ID' }}">
+                    </div>
+
+                    <div class="workspace-field">
+                        <label for="historyClassFilter">
+                            {{ 'ប្រភេទជំងឺស្រូវ' if session.get('lang') != 'en' else 'Disease class' }}
+                        </label>
+                        <select id="historyClassFilter" class="workspace-input">
+                            <option value="all">{{ 'គ្រប់ប្រភេទទាំងអស់' if session.get('lang') != 'en' else 'All rice classes' }}</option>
+                            <option value="Healthy Rice Leaf">{{ 'ស្លឹកស្រូវមានសុខភាពល្អ (Healthy)' if session.get('lang') != 'en' else 'Healthy Rice Leaf' }}</option>
+                            <option value="Bacterial Leaf Blight">{{ 'ជំងឺរលួយបាក់តេរីលើស្លឹក (Bacterial Leaf Blight)' if session.get('lang') != 'en' else 'Bacterial Leaf Blight' }}</option>
+                            <option value="Brown Spot">{{ 'ជំងឺអុចត្នោត (Brown Spot)' if session.get('lang') != 'en' else 'Brown Spot' }}</option>
+                            <option value="Leaf Blast">{{ 'ជំងឺប្លាស្ទលើស្លឹក (Leaf Blast)' if session.get('lang') != 'en' else 'Leaf Blast' }}</option>
+                            <option value="Leaf scald">{{ 'ជំងឺរលាកចុងស្លឹក (Leaf scald)' if session.get('lang') != 'en' else 'Leaf scald' }}</option>
+                            <option value="Sheath Blight">{{ 'ជំងឺរលួយស្រទាប់ស្លឹក (Sheath Blight)' if session.get('lang') != 'en' else 'Sheath Blight' }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="workspace-card-note">
+                    {% if not session.get('user_id') %}
+                        {{ 'អ្នកកំពុងមើលជាភ្ញៀវ។ ដើម្បីរក្សាទុកប្រវត្តិស្កេនផ្ទាល់ខ្លួនជាអចិន្ត្រៃយ៍ សូម' if session.get('lang') != 'en' else 'You are viewing as a guest. To save scans permanently to your personal account, please' }}
+                        <a href="{{ url_for('login') }}">{{ 'ចូលគណនី' if session.get('lang') != 'en' else 'Login' }}</a>
+                        {{ 'ឬ' if session.get('lang') != 'en' else 'or' }}
+                        <a href="{{ url_for('register') }}">{{ 'ចុះឈ្មោះ' if session.get('lang') != 'en' else 'Sign Up' }}</a>.
+                    {% else %}
+                        {{ 'កំណត់ត្រាទាំងអស់ត្រូវបានរក្សាទុកដោយសុវត្ថិភាពក្នុងគណនី RiceCare AI របស់អ្នក។' if session.get('lang') != 'en' else 'Your detection records are private and tied securely to your RiceCare AI account.' }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Card 2: Detection History Records Card -->
+            <div class="workspace-card">
+                <div class="workspace-card-top">
+                    <div>
+                        <h3 class="workspace-card-title">
+                            {{ 'បញ្ជីកំណត់ត្រាស្កេន' if session.get('lang') != 'en' else 'Recent leaf scans' }}
+                        </h3>
+                        <p class="workspace-card-subtitle">
+                            {{ 'រាល់លទ្ធផលវិភាគស្លឹកស្រូវដែលបានរក្សាទុកតាមលំដាប់ថ្មីបំផុត។' if session.get('lang') != 'en' else 'All diagnosed rice leaf photos sorted from newest to oldest.' }}
+                        </p>
+                    </div>
+                    <span class="workspace-pill-badge" id="visibleRecordCount">
+                        {{ detections|length }} {{ 'កំណត់ត្រា' if session.get('lang') != 'en' else 'Records' }}
+                    </span>
+                </div>
+
+                {% if detections %}
+                <div class="table-responsive">
+                    <table class="custom-table" id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>{{ 'រូបភាព' if session.get('lang') != 'en' else 'Image' }}</th>
+                                <th>{{ 'ជំងឺដែលបានរកឃើញ' if session.get('lang') != 'en' else 'Detected Class' }}</th>
+                                <th>{{ 'កម្រិតទំនុកចិត្ត' if session.get('lang') != 'en' else 'Confidence' }}</th>
+                                {% if session.get('role') == 'admin' %}
+                                <th>{{ 'អ្នកប្រើប្រាស់' if session.get('lang') != 'en' else 'User' }}</th>
+                                {% endif %}
+                                <th>{{ 'កាលបរិច្ឆេទ' if session.get('lang') != 'en' else 'Date & Time' }}</th>
+                                <th style="text-align: right;">{{ 'សកម្មភាព' if session.get('lang') != 'en' else 'Actions' }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in detections %}
+                            <tr class="history-row"
+                                data-id="{{ h.id }}"
+                                data-class-en="{{ h.name_en }}"
+                                data-class-km="{{ h.name_km }}"
+                                data-confidence="{{ '%.2f'|format(h.confidence) }}"
+                                data-healthy="{{ 'true' if 'healthy' in h.name_en|lower else 'false' }}">
+                                <td><strong>{{ h.id }}</strong></td>
+                                <td>
+                                    <img src="{{ url_for('static', filename=h.image_path) }}" alt="Leaf" class="table-thumb">
+                                </td>
+                                <td>
+                                    <strong>{{ h.name_km if session.get('lang') != 'en' else h.name_en }}</strong>
+                                    <div style="font-size: 0.8rem; color: var(--text-light);">{{ h.name_en if session.get('lang') != 'en' else h.name_km }}</div>
+                                </td>
+                                <td>
+                                    <span class="conf-pill {% if h.confidence >= 80 %}conf-high{% elif h.confidence >= 60 %}conf-medium{% else %}conf-low{% endif %}">
+                                        {{ "%.1f"|format(h.confidence) }}%
+                                    </span>
+                                </td>
+                                {% if session.get('role') == 'admin' %}
+                                <td>
+                                    <span style="font-size: 0.85rem; color: var(--text-muted);">
+                                        {{ h.username or 'Guest' }}
+                                    </span>
+                                </td>
+                                {% endif %}
+                                <td style="font-size: 0.85rem; color: var(--text-muted);">
+                                    {{ h.created_at }}
+                                </td>
+                                <td style="text-align: right;">
+                                    <div style="display: inline-flex; gap: 6px;">
+                                        <a href="{{ url_for('history_detail', detection_id=h.id) }}" class="btn btn-secondary btn-sm" title="View details">
+                                            👁️
+                                        </a>
+                                        {% if session.get('user_id') or session.get('role') == 'admin' %}
+                                        <form method="POST" action="{{ url_for('delete_history_item', detection_id=h.id) }}" style="display: inline;" class="delete-history-form">
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Delete record">
+                                                🗑️
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Filter Empty State (Hidden by default) -->
+                <div id="historyFilterEmpty" style="display: none; text-align: center; padding: 38px 20px; color: var(--text-muted);">
+                    <p style="font-size: 1rem; font-weight: 600; margin-bottom: 10px;">
+                        {{ 'រកមិនឃើញកំណត់ត្រាដែលត្រូវនឹងលក្ខខណ្ឌស្វែងរកទេ។' if session.get('lang') != 'en' else 'No scan records match your current filter.' }}
+                    </p>
+                    <button type="button" id="clearHistoryFiltersBtn" class="btn-ws-secondary">
+                        {{ 'បង្ហាញទាំងអស់វិញ' if session.get('lang') != 'en' else 'Reset filters' }}
+                    </button>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">🍃</div>
+                    <p style="font-size: 1.1rem; font-weight: 600;">
+                        {{ 'មិនទាន់មានកំណត់ត្រាស្កេននៅឡើយទេ។' if session.get('lang') != 'en' else 'No scan records found yet.' }}
+                    </p>
+                    <div style="margin-top: 15px;">
+                        <a href="{{ url_for('index') }}#scanner" class="btn-ws-primary">
+                            {{ 'ចាប់ផ្តើមស្កេនស្លឹកស្រូវឥឡូវនេះ' if session.get('lang') != 'en' else 'Diagnose Your First Leaf' }}
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Bottom Action Footer Bar (Matches "Cancel" / "Save changes" Row in Mockup) -->
+            <div class="workspace-footer-bar">
+                <p class="workspace-footer-note">
+                    {{ 'កំណត់ត្រាទាំងអស់ត្រូវបានរក្សាទុកក្នុងប្រព័ន្ធ RiceCare AI របស់អ្នក។' if session.get('lang') != 'en' else 'Records sync automatically across your RiceCare AI account.' }}
+                </p>
+                <div class="workspace-footer-actions">
+                    <button type="button" id="resetHistoryBtn" class="btn-ws-secondary">
+                        {{ 'កំណត់ឡើងវិញ' if session.get('lang') != 'en' else 'Reset' }}
+                    </button>
+                    <a href="{{ url_for('index') }}#scanner" class="btn-ws-primary">
+                        + {{ 'ស្កេនស្លឹកស្រូវថ្មី' if session.get('lang') != 'en' else 'New detection' }}
+                    </a>
+                </div>
+            </div>
+        </section>
+
     </div>
 </main>
 {% endblock %}

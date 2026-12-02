@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'km') }}" data-theme="{{ session.get('theme', 'light') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'ផ្ទាំងគ្រប់គ្រង Admin | RiceCare AI' if session.get('lang') != 'en' else 'Admin Dashboard | RiceCare AI' }}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body style="margin: 0; padding: 0;">
+
+<div class="admin-shell">
+
+    <!-- LEFT DARK GREEN SIDEBAR (Matches Admin Mockup) -->
+    <aside class="admin-sidebar">
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}" class="admin-brand">
+                <div class="admin-brand-badge">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6"></path>
+                    </svg>
+                </div>
+                <div class="admin-brand-text">
+                    <strong>RiceCare AI</strong>
+                    <span>Cultivate with confidence</span>
+                </div>
+            </a>
+
+            <div class="admin-nav-label">
+                {{ 'កន្លែងគ្រប់គ្រង' if session.get('lang') != 'en' else 'WORKSPACE' }}
+            </div>
+
+            <nav class="admin-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-link {% if active_tab == 'overview' %}active{% endif %}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    </svg>
+                    <span>{{ 'ផ្ទាំងគ្រប់គ្រង' if session.get('lang') != 'en' else 'Dashboard' }}</span>
+                </a>
+
+                <a href="{{ url_for('admin_diseases') }}" class="admin-nav-link {% if active_tab == 'diseases' %}active{% endif %}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6"></path>
+                    </svg>
+                    <span>{{ 'គ្រប់គ្រងជំងឺ' if session.get('lang') != 'en' else 'Manage disease' }}</span>
+                </a>
+
+                <a href="{{ url_for('admin_users') }}" class="admin-nav-link {% if active_tab == 'users' %}active{% endif %}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>{{ 'គ្រប់គ្រងអ្នកប្រើប្រាស់' if session.get('lang') != 'en' else 'Manage users' }}</span>
+                </a>
+
+                <a href="{{ url_for('admin_history') }}" class="admin-nav-link {% if active_tab == 'history' %}active{% endif %}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>{{ 'កំណត់ត្រាប្រវត្តិ' if session.get('lang') != 'en' else 'History records' }}</span>
+                </a>
+
+                <a href="{{ url_for('admin_settings') }}" class="admin-nav-link {% if active_tab == 'settings' %}active{% endif %}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span>{{ 'ការកំណត់' if session.get('lang') != 'en' else 'Settings' }}</span>
+                </a>
+
+                <a href="{{ url_for('index') }}" class="admin-nav-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span>{{ 'គេហទំព័រសាធារណៈ' if session.get('lang') != 'en' else 'Public site' }}</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="admin-sidebar-bottom">
+            <div class="admin-system-card">
+                <div class="admin-system-status">
+                    <span class="admin-status-dot"></span>
+                    <span>{{ 'ប្រព័ន្ធ AI ដំណើរការ' if session.get('lang') != 'en' else 'AI system online' }}</span>
+                </div>
+                <div class="admin-system-meta">
+                    MobileNetV2 · 6 rice classes<br>
+                    {{ 'កម្រិតសុក្រឹតភាព' if session.get('lang') != 'en' else 'Model accuracy' }}: {{ stats.model_accuracy }}%
+                </div>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="admin-logout-link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>{{ 'ចាកចេញ' if session.get('lang') != 'en' else 'Log out' }}</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE PANEL -->
+    <div class="admin-main">
+        <!-- Top Header Bar -->
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb">
+                <span>Workspace</span>
+                <span>/</span>
+                <strong>
+                    {% if active_tab == 'diseases' %}
+                        {{ 'គ្រប់គ្រងជំងឺ' if session.get('lang') != 'en' else 'Manage disease' }}
+                    {% elif active_tab == 'users' %}
+                        {{ 'គ្រប់គ្រងអ្នកប្រើប្រាស់' if session.get('lang') != 'en' else 'Manage users' }}
+                    {% elif active_tab == 'history' %}
+                        {{ 'កំណត់ត្រាប្រវត្តិ' if session.get('lang') != 'en' else 'History records' }}
+                    {% elif active_tab == 'settings' %}
+                        {{ 'ការកំណត់' if session.get('lang') != 'en' else 'Settings' }}
+                    {% else %}
+                        {{ 'ទិដ្ឋភាពទូទៅ' if session.get('lang') != 'en' else 'Overview' }}
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="admin-topbar-right">
+                <div class="admin-search-box">
+                    <span class="admin-search-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </span>
+                    <input type="text" id="adminQuickSearch" class="admin-search-input"
+                        placeholder="{{ 'ស្វែងរកក្នុងតារាង...' if session.get('lang') != 'en' else 'Search anything...' }}">
+                    <span class="admin-search-kbd">⌘ K</span>
+                </div>
+
+                <a href="{{ url_for('switch_language', lang='km' if session.get('lang') == 'en' else 'en') }}" class="lang-switch-pill" title="Toggle Language">
+                    <span class="{% if session.get('lang') == 'en' %}active-lang{% endif %}">EN</span>
+                    <span class="lang-divider">|</span>
+                    <span class="{% if session.get('lang') != 'en' %}active-lang{% endif %}">ខ្មែរ</span>
+                </a>
+
+                <button type="button" class="btn-icon" id="themeToggleBtn" title="Toggle Theme">🌙</button>
+
+                <div class="admin-profile-chip">
+                    <strong>{{ 'កន្លែង Admin' if session.get('lang') != 'en' else 'Admin workspace' }}</strong>
+                    <span>{{ session.get('username', 'admin') }} · Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Body -->
+        <div class="admin-content">
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container" style="margin-bottom: 18px;">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}"><span>{{ message }}</span></div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Page Heading Row -->
+            <div class="admin-header-row">
+                <div>
+                    <h1 class="admin-page-title">
+                        {% if active_tab == 'diseases' %}
+                            {{ 'គ្រប់គ្រងព័ត៌មានជំងឺស្រូវ' if session.get('lang') != 'en' else 'Manage disease' }}
+                        {% elif active_tab == 'users' %}
+                            {{ 'គ្រប់គ្រងអ្នកប្រើប្រាស់' if session.get('lang') != 'en' else 'Manage users' }}
+                        {% elif active_tab == 'history' %}
+                            {{ 'កំណត់ត្រាពិនិត្យទាំងអស់' if session.get('lang') != 'en' else 'History records' }}
+                        {% elif active_tab == 'settings' %}
+                            {{ 'ការកំណត់ប្រព័ន្ធ Admin' if session.get('lang') != 'en' else 'Admin settings' }}
+                        {% else %}
+                            {{ 'ផ្ទាំងគ្រប់គ្រង Admin' if session.get('lang') != 'en' else 'Dashboard' }}
+                        {% endif %}
+                    </h1>
+                    <p class="admin-page-subtitle">
+                        {% if active_tab == 'diseases' %}
+                            {{ 'កែប្រែរោគសញ្ញា និងវិធានការការពារជំងឺទាំង ៦ ប្រភេទ។' if session.get('lang') != 'en' else 'Update bilingual symptoms and treatment guides for all 6 rice classes.' }}
+                        {% elif active_tab == 'users' %}
+                            {{ 'បង្កើត គ្រប់គ្រងតួនាទី និងតាមដានគណនីអ្នកប្រើប្រាស់ក្នុងប្រព័ន្ធ។' if session.get('lang') != 'en' else 'Manage registered farmers, administrator roles, and scan activity.' }}
+                        {% elif active_tab == 'history' %}
+                            {{ 'ពិនិត្យមើល និងគ្រប់គ្រងរាល់កំណត់ត្រាស្កេនស្លឹកស្រូវក្នុងប្រព័ន្ធ។' if session.get('lang') != 'en' else 'Audit all leaf diagnosis scans submitted across the platform.' }}
+                        {% elif active_tab == 'settings' %}
+                            {{ 'គ្រប់គ្រងគណនីអ្នកគ្រប់គ្រង ភាសា រូបរាង និងស្តង់ដារម៉ូដែល AI។' if session.get('lang') != 'en' else 'Manage administrator account details, system preferences, and AI benchmarks.' }}
+                        {% else %}
+                            {{ 'តាមដានសុខភាពស្រូវ គាំទ្រកសិករ និងគ្រប់គ្រងទិន្នន័យដោយទំនុកចិត្ត។' if session.get('lang') != 'en' else 'Monitor rice health. Support growers. Act with confidence.' }}
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="admin-header-actions">
+                    <span class="admin-date-pill">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span>{{ stats.date_range_label }}</span>
+                    </span>
+                    <a href="{{ url_for('index') }}#scanner" class="admin-btn-primary">
+                        <span>+</span>
+                        <span>{{ 'ពិនិត្យជំងឺថ្មី' if session.get('lang') != 'en' else 'New diagnosis' }}</span>
+                    </a>
+                </div>
+            </div>
+
+            {% if active_tab == 'overview' %}
+            <!-- ================= VIEW 1: OVERVIEW DASHBOARD ================= -->
+            <div class="admin-kpi-grid">
+                <div class="admin-kpi-card featured">
+                    <div class="admin-kpi-label">{{ 'ការពិនិត្យសរុប' if session.get('lang') != 'en' else 'Total diagnoses' }}</div>
+                    <div class="admin-kpi-value">{{ stats.total_scans }}</div>
+                    <div class="admin-kpi-meta">
+                        <span class="admin-tag-lime">Live DB</span>
+                        <span>{{ 'ស្កេនស្លឹកស្រូវសរុប' if session.get('lang') != 'en' else 'all recorded scans' }}</span>
+                    </div>
+                </div>
+
+                <div class="admin-kpi-card">
+                    <div class="admin-kpi-label">{{ 'រកឃើញមានជំងឺ' if session.get('lang') != 'en' else 'Disease detected' }}</div>
+                    <div class="admin-kpi-value">{{ stats.diseased_scans }}</div>
+                    <div class="admin-kpi-meta">
+                        <span class="admin-tag-amber">{{ stats.diseased_pct }}%</span>
+                        <span>{{ 'នៃការស្កេនសរុប' if session.get('lang') != 'en' else 'of all diagnoses' }}</span>
+                    </div>
+                </div>
+
+                <div class="admin-kpi-card">
+                    <div class="admin-kpi-label">{{ 'អ្នកប្រើប្រាស់ចុះឈ្មោះ' if session.get('lang') != 'en' else 'Registered users' }}</div>
+                    <div class="admin-kpi-value">{{ stats.total_users }}</div>
+                    <div class="admin-kpi-meta">
+                        <span class="admin-tag-sage">Active</span>
+                        <span>{{ 'គណនីកសិករ & Admin' if session.get('lang') != 'en' else 'growers & admins' }}</span>
+                    </div>
+                </div>
+
+                <div class="admin-kpi-card">
+                    <div class="admin-kpi-label">{{ 'សុក្រឹតភាពគំរូ AI' if session.get('lang') != 'en' else 'Model accuracy' }}</div>
+                    <div class="admin-kpi-value">{{ stats.model_accuracy }}%</div>
+                    <div class="admin-kpi-meta">
+                        <span class="admin-tag-sage">Validated</span>
+                        <span>MobileNetV2</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Charts Row -->
+            <div class="admin-charts-row">
+                <!-- Left: 7-Day Diagnosis Activity -->
+                <div class="admin-panel">
+                    <div class="admin-panel-header">
+                        <div>
+                            <h3 class="admin-panel-title">{{ 'សកម្មភាពពិនិត្យជំងឺ' if session.get('lang') != 'en' else 'Diagnosis activity' }}</h3>
+                            <p class="admin-panel-subtitle">{{ 'ចំនួនស្កេនប្រចាំថ្ងៃក្នុងរយៈពេល ៧ ថ្ងៃចុងក្រោយ' if session.get('lang') != 'en' else 'Daily scans over the last 7 days' }}</p>
+                        </div>
+                        <div class="admin-legend">
+                            <span class="admin-legend-item"><span class="legend-dot-healthy"></span>{{ 'ស្លឹកល្អ' if session.get('lang') != 'en' else 'Healthy' }}</span>
+                            <span class="admin-legend-item"><span class="legend-dot-disease"></span>{{ 'មានជំងឺ' if session.get('lang') != 'en' else 'Disease detected' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="activity-chart-wrap">
+                        {% for day in stats.daily_activity %}
+                        <div class="activity-day-col" title="{{ day.date_str }}: {{ day.healthy_count }} healthy, {{ day.diseased_count }} diseased">
+                            <div class="activity-total-num">{{ day.total_count }}</div>
+                            <div class="activity-bar-stack">
+                                <div class="bar-seg-healthy" data-bar-height="{{ day.healthy_pct }}"></div>
+                                <div class="bar-seg-disease" data-bar-height="{{ day.diseased_pct }}"></div>
+                            </div>
+                            <div class="activity-day-label">{{ day.day_label }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Right: Disease Insights -->
+                <div class="admin-panel">
+                    <div class="admin-panel-header">
+                        <div>
+                            <h3 class="admin-panel-title">{{ 'ការវិភាគប្រភេទជំងឺ' if session.get('lang') != 'en' else 'Disease insights' }}</h3>
+                            <p class="admin-panel-subtitle">
+                                {{ stats.diseased_scans }} {{ 'ករណីជំងឺត្រូវបានរកឃើញសរុប' if session.get('lang') != 'en' else 'disease cases detected total' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="insight-list">
+                        {% for item in stats.disease_insights %}
+                        <div class="insight-row">
+                            <div class="insight-row-top">
+                                <span class="insight-name">{{ item.name_km if session.get('lang') != 'en' else item.name_en }}</span>
+                                <span class="insight-count">{{ item.count }}</span>
+                            </div>
+                            <div class="insight-track">
+                                <div class="insight-fill" data-bar-width="{{ item.bar_pct }}"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Card: Recent Diagnoses -->
+            <div class="admin-panel">
+                <div class="admin-panel-header">
+                    <div>
+                        <h3 class="admin-panel-title">{{ 'ការពិនិត្យជំងឺថ្មីៗ' if session.get('lang') != 'en' else 'Recent diagnoses' }}</h3>
+                    </div>
+                    <a href="{{ url_for('admin_history') }}" class="admin-view-all-link">
+                        {{ 'មើលកំណត់ត្រាទាំងអស់ →' if session.get('lang') != 'en' else 'View all records →' }}
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table" id="adminSearchTable">
+                        <thead>
+                            <tr>
+                                <th>{{ 'លេខកំណត់ត្រា' if session.get('lang') != 'en' else 'Record ID' }}</th>
+                                <th>{{ 'កសិករ / អ្នកប្រើ' if session.get('lang') != 'en' else 'Grower' }}</th>
+                                <th>{{ 'លទ្ធផលវិភាគ' if session.get('lang') != 'en' else 'Diagnosis' }}</th>
+                                <th>{{ 'ទំនុកចិត្ត AI' if session.get('lang') != 'en' else 'AI confidence' }}</th>
+                                <th>{{ 'ស្ថានភាព' if session.get('lang') != 'en' else 'Review status' }}</th>
+                                <th>{{ 'កាលបរិច្ឆេទ' if session.get('lang') != 'en' else 'Date & time' }}</th>
+                                <th style="text-align: right;">{{ 'សកម្មភាព' if session.get('lang') != 'en' else 'Action' }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in stats.recent_diagnoses %}
+                            <tr class="admin-searchable-row">
+                                <td><span class="admin-record-id">RC-{{ '%04d'|format(h.id) }}</span></td>
+                                <td>{{ h.username or 'Guest' }}</td>
+                                <td>
+                                    <span class="diag-dot {% if 'healthy' in h.name_en|lower %}healthy{% else %}disease{% endif %}"></span>
+                                    <span>{{ h.name_km if session.get('lang') != 'en' else h.name_en }}</span>
+                                </td>
+                                <td><strong>{{ "%.1f"|format(h.confidence) }}%</strong></td>
+                                <td>
+                                    {% if h.confidence >= 80 %}
+                                        <span class="status-pill-reviewed">{{ 'បានត្រួតពិនិត្យ' if session.get('lang') != 'en' else 'Reviewed' }}</span>
+                                    {% else %}
+                                        <span class="status-pill-review">{{ 'ត្រូវត្រួតពិនិត្យ' if session.get('lang') != 'en' else 'Needs review' }}</span>
+                                    {% endif %}
+                                </td>
+                                <td style="color: var(--text-muted);">{{ h.created_at }}</td>
+                                <td style="text-align: right;">
+                                    <a href="{{ url_for('history_detail', detection_id=h.id) }}" class="btn btn-secondary btn-sm">
+                                        {{ 'មើល' if session.get('lang') != 'en' else 'View' }}
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 28px; color: var(--text-muted);">
+                                    {{ 'មិនទាន់មានកំណត់ត្រាស្កេននៅឡើយទេ។' if session.get('lang') != 'en' else 'No diagnosis records found yet.' }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% elif active_tab == 'diseases' %}
+            <!-- ================= VIEW 2: MANAGE DISEASE ================= -->
+            <div class="admin-panel">
+                <div class="admin-panel-header">
+                    <div>
+                        <h3 class="admin-panel-title">{{ 'បញ្ជីប្រភេទជំងឺស្រូវទាំង ៦' if session.get('lang') != 'en' else 'Rice disease knowledge base (6 classes)' }}</h3>
+                        <p class="admin-panel-subtitle">{{ 'ចុច «កែប្រែ» ដើម្បីផ្លាស់ប្តូរព័ត៌មានរោគសញ្ញា និងវិធីការពារជាភាសាខ្មែរ និងអង់គ្លេស។' if session.get('lang') != 'en' else 'Click Edit to update bilingual symptoms and prevention details.' }}</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table" id="adminSearchTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>{{ 'ឈ្មោះភាសាខ្មែរ' if session.get('lang') != 'en' else 'Khmer Name' }}</th>
+                                <th>{{ 'ឈ្មោះភាសាអង់គ្លេស' if session.get('lang') != 'en' else 'English Name' }}</th>
+                                <th>{{ 'សង្ខេបរោគសញ្ញា' if session.get('lang') != 'en' else 'Symptoms Excerpt' }}</th>
+                                <th style="text-align: right;">{{ 'សកម្មភាព' if session.get('lang') != 'en' else 'Actions' }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in diseases %}
+                            <tr class="admin-searchable-row">
+                                <td><span class="admin-record-id">#{{ d.id }}</span></td>
+                                <td><strong>{{ d.name_km }}</strong></td>
+                                <td>{{ d.name_en }}</td>
+                                <td style="max-width: 340px; color: var(--text-muted);">
+                                    {{ (d.symptoms_km if session.get('lang') != 'en' else d.symptoms_en)[:110] }}...
+                                </td>
+                                <td style="text-align: right;">
+                                    <div style="display: inline-flex; gap: 6px;">
+                                        <button type="button" class="btn btn-primary btn-sm edit-disease-btn"
+                                            data-id="{{ d.id }}"
+                                            data-name-en="{{ d.name_en }}"
+                                            data-name-km="{{ d.name_km }}"
+                                            data-symptoms-en="{{ d.symptoms_en }}"
+                                            data-symptoms-km="{{ d.symptoms_km }}"
+                                            data-prevention-en="{{ d.prevention_en }}"
+                                            data-prevention-km="{{ d.prevention_km }}">
+                                            ✏️ {{ 'កែប្រែ' if session.get('lang') != 'en' else 'Edit' }}
+                                        </button>
+                                        <a href="{{ url_for('disease_detail', disease_id=d.id) }}" class="btn btn-secondary btn-sm">
+                                            👁️
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Edit Disease Modal -->
+            <div class="admin-modal-backdrop" id="editDiseaseModal">
+                <div class="admin-modal-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                        <h3 style="margin: 0; font-size: 1.2rem;">✏️ {{ 'កែប្រែព័ត៌មានជំងឺស្រូវ' if session.get('lang') != 'en' else 'Edit Rice Disease Info' }}</h3>
+                        <button type="button" id="closeDiseaseModalBtn" class="btn btn-secondary btn-sm">✕</button>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('admin_diseases') }}">
+                        <input type="hidden" name="disease_id" id="modalDiseaseId">
+                        <div class="workspace-filter-grid" style="margin-bottom: 14px;">
+                            <div class="workspace-field">
+                                <label for="modalNameEn">English Name</label>
+                                <input type="text" id="modalNameEn" name="name_en" class="workspace-input" required>
+                            </div>
+                            <div class="workspace-field">
+                                <label for="modalNameKm">Khmer Name (ឈ្មោះខ្មែរ)</label>
+                                <input type="text" id="modalNameKm" name="name_km" class="workspace-input" required>
+                            </div>
+                        </div>
+
+                        <div class="workspace-field" style="margin-bottom: 14px;">
+                            <label for="modalSymptomsKm">Symptoms (រោគសញ្ញា - ខ្មែរ)</label>
+                            <textarea id="modalSymptomsKm" name="symptoms_km" class="admin-textarea"></textarea>
+                        </div>
+
+                        <div class="workspace-field" style="margin-bottom: 14px;">
+                            <label for="modalSymptomsEn">Symptoms (English)</label>
+                            <textarea id="modalSymptomsEn" name="symptoms_en" class="admin-textarea"></textarea>
+                        </div>
+
+                        <div class="workspace-field" style="margin-bottom: 14px;">
+                            <label for="modalPreventionKm">Prevention & Treatment (ការការពារ - ខ្មែរ)</label>
+                            <textarea id="modalPreventionKm" name="prevention_km" class="admin-textarea"></textarea>
+                        </div>
+
+                        <div class="workspace-field" style="margin-bottom: 18px;">
+                            <label for="modalPreventionEn">Prevention & Treatment (English)</label>
+                            <textarea id="modalPreventionEn" name="prevention_en" class="admin-textarea"></textarea>
+                        </div>
+
+                        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                            <button type="button" id="cancelDiseaseModalBtn" class="btn-ws-secondary">{{ 'បោះបង់' if session.get('lang') != 'en' else 'Cancel' }}</button>
+                            <button type="submit" class="admin-btn-primary">💾 {{ 'រក្សាទុក' if session.get('lang') != 'en' else 'Save changes' }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% elif active_tab == 'users' %}
+            <!-- ================= VIEW 3: MANAGE USERS ================= -->
+            <div class="admin-panel" style="margin-bottom: 22px;">
+                <div class="admin-panel-header">
+                    <div>
+                        <h3 class="admin-panel-title">{{ 'បង្កើតគណនីថ្មី' if session.get('lang') != 'en' else 'Create new user account' }}</h3>
+                        <p class="admin-panel-subtitle">{{ 'បន្ថែមគណនីកសិករ ឬអ្នកគ្រប់គ្រងថ្មីចូលក្នុងប្រព័ន្ធ។' if session.get('lang') != 'en' else 'Add a new grower or administrator to RiceCare AI.' }}</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('admin_users') }}">
+                    <input type="hidden" name="action" value="create">
+                    <div class="workspace-filter-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end;">
+                        <div class="workspace-field">
+                            <label for="newUsername">{{ 'ឈ្មោះគណនី' if session.get('lang') != 'en' else 'Username' }}</label>
+                            <input type="text" id="newUsername" name="username" class="workspace-input" placeholder="e.g. sokha" required>
+                        </div>
+                        <div class="workspace-field">
+                            <label for="newEmail">{{ 'អ៊ីមែល' if session.get('lang') != 'en' else 'Email' }}</label>
+                            <input type="email" id="newEmail" name="email" class="workspace-input" placeholder="sokha@ricecare.ai" required>
+                        </div>
+                        <div class="workspace-field">
+                            <label for="newPassword">{{ 'ពាក្យសម្ងាត់' if session.get('lang') != 'en' else 'Password' }}</label>
+                            <input type="password" id="newPassword" name="password" class="workspace-input" placeholder="Min 6 chars" required>
+                        </div>
+                        <div class="workspace-field">
+                            <label for="newRole">{{ 'តួនាទី' if session.get('lang') != 'en' else 'Role' }}</label>
+                            <select id="newRole" name="role" class="workspace-input">
+                                <option value="user">Grower (User)</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="submit" class="admin-btn-primary" style="width: 100%; justify-content: center; height: 44px;">
+                                + {{ 'បន្ថែមគណនី' if session.get('lang') != 'en' else 'Add user' }}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="admin-panel">
+                <div class="admin-panel-header">
+                    <div>
+                        <h3 class="admin-panel-title">{{ 'បញ្ជីអ្នកប្រើប្រាស់ទាំងអស់' if session.get('lang') != 'en' else 'Registered users directory' }}</h3>
+                    </div>
+                    <span class="workspace-pill-badge">{{ users|length }} {{ 'គណនី' if session.get('lang') != 'en' else 'Users' }}</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table" id="adminSearchTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>{{ 'ឈ្មោះគណនី' if session.get('lang') != 'en' else 'Username' }}</th>
+                                <th>{{ 'អ៊ីមែល' if session.get('lang') != 'en' else 'Email' }}</th>
+                                <th>{{ 'តួនាទី' if session.get('lang') != 'en' else 'Role' }}</th>
+                                <th>{{ 'ចំនួនស្កេន' if session.get('lang') != 'en' else 'Total scans' }}</th>
+                                <th>{{ 'ថ្ងៃចុះឈ្មោះ' if session.get('lang') != 'en' else 'Joined' }}</th>
+                                <th style="text-align: right;">{{ 'សកម្មភាព' if session.get('lang') != 'en' else 'Actions' }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr class="admin-searchable-row">
+                                <td><span class="admin-record-id">#{{ u.id }}</span></td>
+                                <td><strong>{{ u.username }}</strong></td>
+                                <td>{{ u.email }}</td>
+                                <td>
+                                    {% if u.role == 'admin' %}
+                                        <span class="status-pill-reviewed">Admin</span>
+                                    {% else %}
+                                        <span class="status-pill-review">User</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ u.scan_count }}</strong></td>
+                                <td style="color: var(--text-muted);">{{ u.created_at }}</td>
+                                <td style="text-align: right;">
+                                    {% if u.id != session.get('user_id') %}
+                                    <div style="display: inline-flex; gap: 6px;">
+                                        <form method="POST" action="{{ url_for('admin_users') }}" style="display: inline;">
+                                            <input type="hidden" name="action" value="toggle_role">
+                                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                                            <input type="hidden" name="role" value="{{ 'user' if u.role == 'admin' else 'admin' }}">
+                                            <button type="submit" class="btn btn-secondary btn-sm">
+                                                {{ 'ដាក់ជា User' if u.role == 'admin' else 'ដាក់ជា Admin' if session.get('lang') != 'en' else ('Make User' if u.role == 'admin' else 'Make Admin') }}
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('admin_users') }}" style="display: inline;" class="delete-user-form">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                                            <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                                        </form>
+                                    </div>
+                                    {% else %}
+                                        <span style="font-size: 0.78rem; color: var(--text-light);">{{ 'គណនីបច្ចុប្បន្ន' if session.get('lang') != 'en' else 'Current account' }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% elif active_tab == 'history' %}
+            <!-- ================= VIEW 4: ADMIN ALL HISTORY ================= -->
+            <div class="admin-panel">
+                <div class="admin-panel-header">
+                    <div>
+                        <h3 class="admin-panel-title">{{ 'កំណត់ត្រាពិនិត្យទាំងអស់ក្នុងប្រព័ន្ធ' if session.get('lang') != 'en' else 'System-wide diagnosis records' }}</h3>
+                        <p class="admin-panel-subtitle">{{ 'អ្នកគ្រប់គ្រងអាចពិនិត្យ ឬលុបកំណត់ត្រាស្កេនទាំងអស់បាន។' if session.get('lang') != 'en' else 'Administrators can inspect or remove any leaf scan record.' }}</p>
+                    </div>
+                    <span class="workspace-pill-badge">{{ detections|length }} {{ 'កំណត់ត្រា' if session.get('lang') != 'en' else 'Records' }}</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table" id="adminSearchTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>{{ 'រូបភាព' if session.get('lang') != 'en' else 'Image' }}</th>
+                                <th>{{ 'កសិករ' if session.get('lang') != 'en' else 'Grower' }}</th>
+                                <th>{{ 'លទ្ធផល' if session.get('lang') != 'en' else 'Diagnosis' }}</th>
+                                <th>{{ 'ទំនុកចិត្ត' if session.get('lang') != 'en' else 'Confidence' }}</th>
+                                <th>{{ 'កាលបរិច្ឆេទ' if session.get('lang') != 'en' else 'Date & time' }}</th>
+                                <th style="text-align: right;">{{ 'សកម្មភាព' if session.get('lang') != 'en' else 'Actions' }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in detections %}
+                            <tr class="admin-searchable-row">
+                                <td><span class="admin-record-id">RC-{{ '%04d'|format(h.id) }}</span></td>
+                                <td><img src="{{ url_for('static', filename=h.image_path) }}" alt="Leaf" class="table-thumb"></td>
+                                <td>{{ h.username or 'Guest' }}</td>
+                                <td>
+                                    <span class="diag-dot {% if 'healthy' in h.name_en|lower %}healthy{% else %}disease{% endif %}"></span>
+                                    <strong>{{ h.name_km if session.get('lang') != 'en' else h.name_en }}</strong>
+                                </td>
+                                <td>
+                                    <span class="conf-pill {% if h.confidence >= 80 %}conf-high{% elif h.confidence >= 60 %}conf-medium{% else %}conf-low{% endif %}">
+                                        {{ "%.1f"|format(h.confidence) }}%
+                                    </span>
+                                </td>
+                                <td style="color: var(--text-muted);">{{ h.created_at }}</td>
+                                <td style="text-align: right;">
+                                    <div style="display: inline-flex; gap: 6px;">
+                                        <a href="{{ url_for('history_detail', detection_id=h.id) }}" class="btn btn-secondary btn-sm">👁️</a>
+                                        <form method="POST" action="{{ url_for('delete_history_item', detection_id=h.id) }}" style="display: inline;" class="delete-history-form">
+                                            <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% elif active_tab == 'settings' %}
+            <!-- ================= VIEW 5: ADMIN SETTINGS ================= -->
+            <!-- Card 1: Administrator Account Details -->
+            <div class="admin-panel" style="margin-bottom: 20px;">
+                <div class="workspace-card-top">
+                    <div>
+                        <h3 class="workspace-card-title">
+                            {{ 'ព័ត៌មានគណនី Admin' if session.get('lang') != 'en' else 'Account details' }}
+                        </h3>
+                        <p class="workspace-card-subtitle">
+                            {{ 'ធ្វើបច្ចុប្បន្នភាពឈ្មោះ អ៊ីមែល និងពាក្យសម្ងាត់សម្រាប់គណនីអ្នកគ្រប់គ្រង។' if session.get('lang') != 'en' else 'Keep your administrator profile and login credentials up to date.' }}
+                        </p>
+                    </div>
+                    <span class="workspace-pill-badge">Administrator</span>
+                </div>
+
+                <form method="POST" action="{{ url_for('admin_settings') }}">
+                    <input type="hidden" name="form_type" value="profile">
+                    <div class="workspace-filter-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 16px;">
+                        <div class="workspace-field">
+                            <label for="adminUsername">{{ 'ឈ្មោះគណនី' if session.get('lang') != 'en' else 'Username' }}</label>
+                            <input type="text" id="adminUsername" name="username" class="workspace-input"
+                                value="{{ admin_user.username if admin_user else session.get('username') }}" required>
+                        </div>
+
+                        <div class="workspace-field">
+                            <label for="adminEmail">{{ 'អ៊ីមែល' if session.get('lang') != 'en' else 'Email address' }}</label>
+                            <input type="email" id="adminEmail" name="email" class="workspace-input"
+                                value="{{ admin_user.email if admin_user else '' }}" required>
+                        </div>
+
+                        <div class="workspace-field">
+                            <label for="adminPassword">{{ 'ពាក្យសម្ងាត់ថ្មី (ស្រេចចិត្ត)' if session.get('lang') != 'en' else 'New password (optional)' }}</label>
+                            <input type="password" id="adminPassword" name="new_password" class="workspace-input"
+                                placeholder="{{ 'ទុកទទេបើមិនផ្លាស់ប្តូរ' if session.get('lang') != 'en' else 'Leave blank to keep current' }}">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">
+                            {{ 'ព័ត៌មានគណនី Admin ត្រូវបានអ៊ិនគ្រីប និងរក្សាទុកដោយសុវត្ថិភាព។' if session.get('lang') != 'en' else 'Credentials are securely hashed in the RiceCare AI database.' }}
+                        </span>
+                        <button type="submit" class="admin-btn-primary">
+                            💾 {{ 'រក្សាទុកគណនី' if session.get('lang') != 'en' else 'Save account' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Card 2: Language, Appearance & Voice Assistance -->
+            <div class="admin-panel" style="margin-bottom: 20px;">
+                <div class="workspace-card-top">
+                    <div>
+                        <h3 class="workspace-card-title">
+                            {{ 'ភាសា រូបរាង និងជំនួយសំឡេង' if session.get('lang') != 'en' else 'Language, appearance & voice' }}
+                        </h3>
+                        <p class="workspace-card-subtitle">
+                            {{ 'ជ្រើសរើសភាសាបង្ហាញ ផ្ទៃពណ៌ និងការអានរោគសញ្ញាជាសំឡេង។' if session.get('lang') != 'en' else 'Choose the interface language, visual theme, and audio assistance preferences.' }}
+                        </p>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('admin_settings') }}">
+                    <input type="hidden" name="form_type" value="preferences">
+
+                    <div class="admin-lang-grid" id="adminLangGrid">
+                        <label class="admin-lang-card {% if admin_settings.language == 'en' %}selected{% endif %}">
+                            <input type="radio" name="language" value="en" {% if admin_settings.language == 'en' %}checked{% endif %}>
+                            <div>
+                                <strong>English</strong>
+                                <small>English interface</small>
+                            </div>
+                        </label>
+
+                        <label class="admin-lang-card {% if admin_settings.language != 'en' %}selected{% endif %}">
+                            <input type="radio" name="language" value="km" {% if admin_settings.language != 'en' %}checked{% endif %}>
+                            <div>
+                                <strong>ភាសាខ្មែរ (Khmer)</strong>
+                                <small>Khmer default interface</small>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="workspace-filter-grid" style="margin-bottom: 18px; align-items: end;">
+                        <div class="workspace-field">
+                            <label for="adminThemeSelect">{{ 'រចនាប័ទ្មផ្ទៃ' if session.get('lang') != 'en' else 'Interface theme' }}</label>
+                            <select id="adminThemeSelect" name="theme" class="workspace-input">
+                                <option value="light" {% if admin_settings.theme == 'light' %}selected{% endif %}>☀️ Light Mode</option>
+                                <option value="dark" {% if admin_settings.theme == 'dark' %}selected{% endif %}>🌙 Dark Mode</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-toggle-row">
+                            <div>
+                                <strong style="display: block; font-size: 0.9rem;">{{ 'បើកសំឡេងពន្យល់ (TTS)' if session.get('lang') != 'en' else 'Voice assistance (TTS)' }}</strong>
+                                <small style="font-size: 0.78rem; color: var(--text-muted);">{{ 'អានព័ត៌មានរោគសញ្ញា និងការការពារជាសំឡេង' if session.get('lang') != 'en' else 'Read diagnosis symptoms and prevention aloud' }}</small>
+                            </div>
+                            <label class="admin-switch" for="adminVoiceToggle">
+                                <input type="checkbox" id="adminVoiceToggle" name="voice_enabled" value="1" {% if admin_settings.voice_enabled %}checked{% endif %}>
+                                <span></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn-ws-secondary">{{ 'ត្រឡប់ទៅផ្ទាំងដើម' if session.get('lang') != 'en' else 'Cancel' }}</a>
+                        <button type="submit" class="admin-btn-primary">
+                            💾 {{ 'រក្សាទុកការផ្លាស់ប្តូរ' if session.get('lang') != 'en' else 'Save changes' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Card 3: AI Model Benchmarks & Configuration -->
+            <div class="admin-panel">
+                <div class="workspace-card-top">
+                    <div>
+                        <h3 class="workspace-card-title">
+                            {{ 'ម៉ូដែល AI និងកំណត់ត្រាវាយតម្លៃ' if session.get('lang') != 'en' else 'AI model & evaluation benchmarks' }}
+                        </h3>
+                        <p class="workspace-card-subtitle">
+                            {{ 'បន្ថែមទិន្នន័យវាយតម្លៃសមត្ថភាពម៉ូដែល MobileNetV2 ទៅក្នុងតារាងស្រាវជ្រាវ។' if session.get('lang') != 'en' else 'Log empirical model evaluation metrics and inspect active MobileNetV2 status.' }}
+                        </p>
+                    </div>
+                    <a href="{{ url_for('evaluations') }}" class="admin-view-all-link">
+                        {{ 'មើលទំព័រវាយតម្លៃពេញ →' if session.get('lang') != 'en' else 'Full evaluations page →' }}
+                    </a>
+                </div>
+
+                <form method="POST" action="{{ url_for('admin_settings') }}" style="margin-bottom: 18px;">
+                    <input type="hidden" name="form_type" value="evaluation">
+                    <div class="workspace-filter-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end;">
+                        <div class="workspace-field">
+                            <label for="evalModelName">{{ 'ឈ្មោះម៉ូដែល' if session.get('lang') != 'en' else 'Model name' }}</label>
+                            <input type="text" id="evalModelName" name="model_name" class="workspace-input" placeholder="e.g. MobileNetV2-v2.5" required>
+                        </div>
+                        <div class="workspace-field">
+                            <label for="evalAccuracy">Accuracy (%)</label>
+                            <input type="number" step="0.01" min="0" max="100" id="evalAccuracy" name="accuracy" class="workspace-input" placeholder="98.5" required>
+                        </div>
+                        <div class="workspace-field">
+                            <label for="evalPrecision">Precision (%)</label>
+                            <input type="number" step="0.01" min="0" max="100" id="evalPrecision" name="precision" class="workspace-input" placeholder="98.4" required>
+                        </div>
+                        <div class="workspace-field">
+                            <label for="evalRecall">Recall (%)</label>
+                            <input type="number" step="0.01" min="0" max="100" id="evalRecall" name="recall" class="workspace-input" placeholder="98.3" required>
+                        </div>
+                        <div class="workspace-field">
+                            <label for="evalF1">F1-Score (%)</label>
+                            <input type="number" step="0.01" min="0" max="100" id="evalF1" name="f1_score" class="workspace-input" placeholder="98.35" required>
+                        </div>
+                        <div>
+                            <button type="submit" class="admin-btn-primary" style="width: 100%; justify-content: center; height: 44px;">
+                                + {{ 'រក្សាទុក' if session.get('lang') != 'en' else 'Log benchmark' }}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>{{ 'ឈ្មោះម៉ូដែល' if session.get('lang') != 'en' else 'Model' }}</th>
+                                <th>Accuracy</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                                <th>{{ 'កាលបរិច្ឆេទ' if session.get('lang') != 'en' else 'Evaluated at' }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ev in evaluations %}
+                            <tr>
+                                <td><strong>{{ ev.model_name }}</strong></td>
+                                <td><span class="status-pill-reviewed">{{ "%.2f"|format(ev.accuracy * 100) }}%</span></td>
+                                <td>{{ "%.2f"|format(ev.precision * 100) }}%</td>
+                                <td>{{ "%.2f"|format(ev.recall * 100) }}%</td>
+                                <td>{{ "%.2f"|format(ev.f1_score * 100) }}%</td>
+                                <td style="color: var(--text-muted);">{{ ev.evaluated_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Console Bottom Caption -->
+            <div class="admin-console-footer">
+                <span>RiceCare AI · {{ 'ផ្ទាំងគ្រប់គ្រង Admin' if session.get('lang') != 'en' else 'Admin console' }}</span>
+                <span>{{ 'ទិន្នន័យផ្ទាល់ពីមូលដ្ឋានទិន្នន័យ SQLite' if session.get('lang') != 'en' else 'Live database telemetry' }}</span>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

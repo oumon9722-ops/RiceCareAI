@@ -67,9 +67,15 @@
 
                 <!-- Authentication -->
                 {% if session.get('user_id') %}
-                    <span style="font-size: 0.9rem; font-weight: 600; color: var(--primary);">
-                        👤 {{ session.get('username') }}
-                    </span>
+                    {% if session.get('role') == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn-nav-login" style="padding: 7px 14px !important; font-size: 0.85rem !important;">
+                            {{ 'Admin Dashboard' if session.get('lang') == 'en' else 'ផ្ទាំង Admin' }}
+                        </a>
+                    {% else %}
+                        <span style="font-size: 0.9rem; font-weight: 600; color: var(--primary);">
+                            👤 {{ session.get('username') }}
+                        </span>
+                    {% endif %}
                     <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">
                         {{ 'Logout' if session.get('lang') == 'en' else 'ចាកចេញ' }}
                     </a>
