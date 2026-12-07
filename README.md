@@ -1,6 +1,4 @@
-<<<<<<< HEAD
-# RiceCareAI
-=======
+
 # 🌾 RiceCare AI - Intelligent Rice Leaf Disease Diagnosis System
 **Year 4 Graduation Thesis Project** · Department of Information and Technology
 
@@ -120,4 +118,4 @@ RiceCareAI_New/
     ├── evaluations.html       # Research metrics & thesis presentation
     └── settings.html          # Language, theme, and TTS preferences
 ```
->>>>>>> 4eabc29 (second commit)
+
